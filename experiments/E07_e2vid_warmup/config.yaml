@@ -1,0 +1,37 @@
+# E07: How many warm-up windows does E2VID need before the query window?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. To test another value, copy a variant and change
+# its label and value; labels must be unique.
+#
+# Settings used here:
+# e2vid.warmup_windows: earlier windows processed first, the value being tested.
+# All other E2VID settings, including 107,520 events per window, come from the baseline.
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: '0'
+  set:
+    localization.query_mode: e2vid
+    e2vid.warmup_windows: 0
+- label: '2'
+  set:
+    localization.query_mode: e2vid
+    e2vid.warmup_windows: 2
+- label: '5'
+  set:
+    localization.query_mode: e2vid
+    e2vid.warmup_windows: 5
+- label: '10'
+  set:
+    localization.query_mode: e2vid
+    e2vid.warmup_windows: 10
+- label: '20'
+  set:
+    localization.query_mode: e2vid
+    e2vid.warmup_windows: 20

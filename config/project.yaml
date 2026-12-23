@@ -1,0 +1,45 @@
+# General settings of the project, shared by all scenes and experiments.
+#
+# Loaded by src/reloc/config.py. Relative paths start at the project folder.
+#
+# dataset_root: folder with the EDS scenes. The dataset is not in Git.
+# huggingface_repo: private repo with the weights and scenes (scripts/download_data.py).
+# local_cache_root: folder for downloaded code and a local copy of the events.
+# artifact_root: saved outputs of all pipeline steps (not in Git).
+# checkpoint_root: network weights (not in Git).
+# reuse: true = use a saved output if settings, inputs, code and libraries are the same.
+# software: exact versions (commits) of the external code. pycolmap_sp is checked too;
+#   the "observed" versions are the ones used for the baseline, for information only.
+# models: weights file of every network. The sha256 is its fingerprint; a file with
+#   another content is refused.
+# device: cuda = GPU.
+#
+# Changing a version or a model changes the results, so agree on it in the team first.
+schema_version: 1
+dataset_root: ../datasets_eds
+huggingface_repo: VisionRelocalizingEventCamera/EDS
+# Clones of external repos and the local events.h5 cache; relative to the repo root, kept outside git.
+local_cache_root: ../reloc_cache
+artifact_root: artifacts
+checkpoint_root: checkpoints
+external_root: external  # relative to local_cache_root
+reuse: true
+software:
+  pycolmap_sp: 4.2.1
+  torch_observed: 2.14.1+cu130
+  numpy_observed: 2.4.6
+  hloc_commit: c13273bd0ecc2917a35910fd843712a1c6243193
+  e2vid_commit: d0a7c005f460f2422f2a4bf605f70820ea7a1e5f
+  einexus_commit: 292d8fd2b98d86065b4fb5760ffd2f2389522b38
+  lightglue_commit: 5a650c444718caffc2669dc0094cde908f42dd73
+models:
+  einexus:
+    path: checkpoints/ei_nexus.ckpt
+    sha256: e9896adcc2e3e5342a2fa2c8505edcd6dab1edbe6240612a5589a4c855d15e98
+  superpoint:
+    path: checkpoints/superpoint_v1.pth
+    sha256: 52b6708629640ca883673b5d5c097c4ddad37d8048b33f09c8ca0d69db12c40e
+  e2vid:
+    path: checkpoints/E2VID_lightweight.pth.tar
+    sha256: 4cfeb2c850bf48fc9fa907e969cb8a04e3c51314da2d65bdb81145ac96574128
+device: cuda

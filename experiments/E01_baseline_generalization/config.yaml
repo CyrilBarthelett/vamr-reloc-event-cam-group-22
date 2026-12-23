@@ -1,0 +1,35 @@
+# E01: Do the five baseline methods rank the same way on other scenes?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. To test another value, copy a variant and change
+# its label and value; labels must be unique.
+#
+# Settings used here:
+# localization.query_mode: frames (WP1), e2vid (WP2) or events (WP3).
+# einexus.window: which baseline event window WP3 uses (A, B or C).
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: WP1
+  set:
+    localization.query_mode: frames
+- label: WP2
+  set:
+    localization.query_mode: e2vid
+- label: WP3-A
+  set:
+    localization.query_mode: events
+    einexus.window: A
+- label: WP3-B
+  set:
+    localization.query_mode: events
+    einexus.window: B
+- label: WP3-C
+  set:
+    localization.query_mode: events
+    einexus.window: C

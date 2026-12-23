@@ -1,0 +1,42 @@
+# E05: How many events per window work best for WP3?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. To test another value, copy a variant and change
+# its label and value; labels must be unique.
+#
+# Settings used here:
+# einexus.window: A = use the window definition named A.
+# einexus.windows.A: replaces the baseline definition of A in this experiment only.
+#   mode: count, n_events: the value being tested, anchor: center on the query time.
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: '100000'
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: count
+      n_events: 100000
+      anchor: center
+- label: '250000'
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: count
+      n_events: 250000
+      anchor: center
+- label: '470000'
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: count
+      n_events: 470000
+      anchor: center

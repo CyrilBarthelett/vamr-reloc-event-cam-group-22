@@ -1,0 +1,10 @@
+artifacts/
+smoke_artifacts/
+offline_analysis/
+checkpoints/
+external/
+.cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/

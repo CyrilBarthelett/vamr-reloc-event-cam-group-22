@@ -1,0 +1,8 @@
+# Keep LF everywhere: the pipeline identifies stored artifacts by the SHA-256 of its source files,
+# so a Windows CRLF checkout would silently invalidate every saved result.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.h5 binary
+*.npz binary
+*.pdf binary

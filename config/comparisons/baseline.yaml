@@ -1,0 +1,18 @@
+# The runs compared in the baseline tables and figures (scripts/analyze_results.py).
+#
+# mode: strict = scene, map, queries and evaluation must be the same for all runs.
+#       robustness = differences are allowed on purpose (for WP4).
+# scene: scene of the comparison.
+# runs: name shown in the figures, and the folder with the full run.
+#
+# For another comparison, copy this file and change the runs. The folders must exist in
+# artifacts/, which is not in Git. Replace every PASTE_FOLDER_NAME_HERE after the new
+# baseline has run; until then analyze_results.py stops with an error.
+mode: strict
+scene: 01_peanuts_light
+runs:
+  WP1-SP: artifacts/01_peanuts_light/frames_sp/PASTE_FOLDER_NAME_HERE
+  WP2-SP: artifacts/01_peanuts_light/e2vid_sp/PASTE_FOLDER_NAME_HERE
+  WP3-A: artifacts/01_peanuts_light/einexus/PASTE_FOLDER_NAME_HERE
+  WP3-B: artifacts/01_peanuts_light/einexus/PASTE_FOLDER_NAME_HERE
+  WP3-C: artifacts/01_peanuts_light/einexus/PASTE_FOLDER_NAME_HERE

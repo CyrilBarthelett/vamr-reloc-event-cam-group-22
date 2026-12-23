@@ -1,0 +1,28 @@
+# Describes one scene of the EDS dataset: where its files are and how to read them.
+#
+# Every scene needs such a file, named like the scene. For a new scene, copy this one or use
+# notebooks/08_WP4_dataset_inspection.ipynb, and check every value.
+#
+# scene: name used in results and folder names; must equal the file name.
+# dataset_dir: folder of the scene inside dataset_root (config/project.yaml).
+# calibration: camera calibration file inside the project.
+# files: files of the scene, relative to dataset_dir.
+# events.time_unit: unit of the event times (us = microseconds).
+# events.time_offset_s: seconds added to the event times to match the image clock.
+# events.index_step: size of the steps in the time index; affects speed, not results.
+# ground_truth_convention: what the ground truth poses describe. Here: the pose of the
+#   frame camera in the world.
+scene: 00_peanuts_dark
+dataset_dir: 00_peanuts_dark
+calibration: calibration/calibration_eds.json
+files:
+  frame_timestamps: images/timestamps.txt
+  frame_timestamps_check: images_timestamps.txt
+  images_dir: images
+  ground_truth: stamped_groundtruth.txt
+  events: events.h5
+events:
+  time_unit: us
+  time_offset_s: 0.0
+  index_step: 65536
+ground_truth_convention: frame_camera_to_world

@@ -1,0 +1,42 @@
+# E02: How many events per E2VID reconstruction window work best for WP2?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. To test another value, copy a variant and change
+# its label and value; labels must be unique.
+#
+# Settings used here:
+# e2vid.window_mode: count = a window is a fixed number of events.
+# e2vid.n_events: events per window, the value being tested.
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: '15000'
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: count
+    e2vid.n_events: 15000
+- label: '30000'
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: count
+    e2vid.n_events: 30000
+- label: '60000'
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: count
+    e2vid.n_events: 60000
+- label: '107520'
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: count
+    e2vid.n_events: 107520
+- label: '200000'
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: count
+    e2vid.n_events: 200000

@@ -1,0 +1,53 @@
+# Python packages for the whole pipeline, including the GPU steps (maps, E2VID, localization).
+#
+# WHERE IT RUNS
+#   Linux (or Ubuntu in WSL2), Python 3.12, NVIDIA graphics card. For the steps without a GPU,
+#   requirements.txt is enough.
+#
+# HOW TO INSTALL (from the project folder, in a new virtual environment)
+#   pip install -r requirements-gpu.txt
+#   pip install --no-deps "lightglue @ git+https://github.com/cvg/LightGlue@5a650c444718caffc2669dc0094cde908f42dd73"
+#
+# WHY TWO COMMANDS
+#   LightGlue asks for "opencv-python", which needs screen libraries and overwrites the
+#   "headless" OpenCV used here. --no-deps installs LightGlue alone; everything else it needs is
+#   in this list. The long number is the exact version, the same as in config/project.yaml.
+#
+# NOT IN THIS LIST
+#   hloc, E2VID and EI-Nexus. The pipeline downloads them itself, in the versions given in
+#   config/project.yaml.
+#
+# WHICH VERSIONS
+#   PyTorch, NumPy, PyCOLMAP and OpenCV are the versions recorded in our earlier Colab runs.
+#   For the other packages no version was recorded; these are the newest ones that fit together
+#   (23 Dec 2026). Changing versions can change results and makes steps compute again.
+
+# PyTorch built for CUDA 13.0 is on PyTorch's own server.
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130
+
+# 3D maps, camera poses and images
+pycolmap==4.2.1
+opencv-python-headless==4.14.0.94
+pillow==13.0.0
+scikit-image==0.26.0
+
+# Used by hloc, LightGlue, EI-Nexus and E2VID
+kornia==0.9.2
+einops==0.8.2
+omegaconf==2.4.0
+rich==15.0.0
+tqdm==4.70.2
+plotly==7.3.0
+gdown==7.0.1
+
+# Data, analysis and plots (same packages as requirements.txt)
+pyyaml==6.0.2
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.18.1
+h5py==3.16.0
+hdf5plugin==7.1.0
+matplotlib==3.11.2
+huggingface-hub==2.8.0

@@ -1,0 +1,15 @@
+# Python packages for everything that runs without a GPU: scene preparation, analysis,
+# printing experiment plans and the unit tests. Install with: pip install -r requirements.txt
+#
+# The GPU steps (maps, E2VID, localization) also need PyTorch, PyCOLMAP, OpenCV and the
+# packages of hloc, LightGlue and EI-Nexus. They are not listed here yet; the notebooks show
+# what was installed for the baseline.
+PyYAML==6.0.2
+numpy
+pandas
+scipy
+h5py
+hdf5plugin
+
+matplotlib
+huggingface_hub

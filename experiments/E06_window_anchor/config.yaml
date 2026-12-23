@@ -1,0 +1,34 @@
+# E06: WP3: window centered on the query time, or ending at it (no future events)?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. To test another value, copy a variant and change
+# its label and value; labels must be unique.
+#
+# Settings used here:
+# einexus.window: A = use the window definition named A.
+# einexus.windows.A: replaces the baseline definition of A in this experiment only.
+#   mode: time, duration_ms: 33, anchor: center or end, the value being tested.
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: center
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: time
+      duration_ms: 33
+      anchor: center
+- label: end
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: time
+      duration_ms: 33
+      anchor: end
