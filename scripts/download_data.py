@@ -17,7 +17,8 @@ EXAMPLES (from the project folder)
 
 OPTIONS
   --scenes   scenes to download (default: 01_peanuts_light). Available: 00_peanuts_dark
-             (1.0 GB), 01_peanuts_light (1.8 GB) and 08_peanuts_running (5.1 GB). While
+             (1.0 GB), 01_peanuts_light (1.8 GB), 02_rocket_earth_light (2.7 GB),
+             03_rocket_earth_dark (3.0 GB) and 08_peanuts_running (5.1 GB). While
              unpacking, a scene needs a bit more than twice this space.
 
 The scenes are unchanged copies of the public EDS dataset: https://rpg.ifi.uzh.ch/eds.html
