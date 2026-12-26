@@ -56,7 +56,8 @@ def undistorted_events(scene,und,cam,t):
 def query_conditions(scene,split,spmap,images_dir):
     import cv2,pycolmap
     gt,cal=scene.gt,scene.calib; times=scene.frames.set_index('filename').t_ref_s; cam=cal.camera('event')
-    refs=[(n,*ev.gt_pose(gt,cal,times[n])[:2]) for n in (l.strip() for l in (split/'map_frames.txt').read_text().splitlines()) if n and not n.startswith('#')]
+    # Only images that are really in the map: some selected images could not be registered.
+    refs=[(n,*ev.gt_pose(gt,cal,times[n])[:2]) for n in pd.read_csv(spmap/'reference_stats.csv').name]
     points=np.array([p.xyz for p in pycolmap.Reconstruction(str(spmap/'sfm')).points3D.values()]); rows=[]
     for q in pd.read_csv(split/'queries.csv',comment='#').itertuples():
         t=q.t_ref_s; c,R,_=ev.gt_pose(gt,cal,t); c0,R0,_=ev.gt_pose(gt,cal,t-SPEED_DT_S); c1,R1,_=ev.gt_pose(gt,cal,t+SPEED_DT_S)

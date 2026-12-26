@@ -74,6 +74,10 @@ python scripts/analyze_results.py --comparison baseline
 
 # Extra: why do queries fail? Needs a finished experiment E01 on this scene
 python scripts/analyze_failures.py --scene $SCENE
+
+# Extra: tables and figures of all experiments, saved in experiments/summary/
+# (for the robustness figure, first run analyze_failures.py on every scene of E01)
+python scripts/summarize_results.py
 ```
 
 - **Choosing the scene:** `--scene` takes the name of a file in `config/scenes/`. Without it, the
