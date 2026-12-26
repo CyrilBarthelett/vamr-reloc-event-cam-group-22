@@ -153,8 +153,11 @@ class Runner:
         with contextlib.redirect_stdout(io.StringIO()):
             recon=E2.ImageReconstructor(self.model,self.height,self.width,self.model.num_bins,opts)
         out=None
+        if not len(windows[-1]): raise ValueError('Empty query window')
         for arr in windows:
-            if not len(arr): raise ValueError('Empty recurrent window')
+            # The recordings have short gaps without events. A warm-up window inside such a gap
+            # has nothing to add to the memory of the network, so it is skipped.
+            if not len(arr): continue
             tensor=E2.events_to_voxel_grid_pytorch(arr,self.model.num_bins,self.width,self.height,self.device) if opts.use_gpu else torch.from_numpy(E2.events_to_voxel_grid(arr,self.model.num_bins,self.width,self.height))
             out=recon.update_reconstruction(tensor,0,None)
         if out is None or out.shape!=(self.height,self.width) or out.dtype!=np.uint8: raise ValueError('Unexpected reconstructed image')

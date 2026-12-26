@@ -57,7 +57,15 @@ def execute(root,rows,paths,*,dry_run=True,run_smoke=False,run_full=False,max_ne
             split,disk,sp=(Path(p[k]) for k in ('split','disk_map','superpoint_map'))
             read_split(cfg,split); upstream(cfg,split,sp,disk,None,'frames')
             e2=None
-            if mode=='e2vid': validate_settings(cfg); e2=reconstruct_e2vid(cfg,split)
+            if mode=='e2vid':
+                # E2VID and EI-Nexus both have a package called "utils", and Python cannot load
+                # both in one process. E2VID therefore runs in a process of its own.
+                import subprocess, sys
+                from .wp4_config import digest
+                validate_settings(cfg)
+                script=Path(root)/'scripts/reconstruct_e2vid.py'
+                subprocess.run([sys.executable,str(script),str(split),'--experiment','wp4_'+digest(row['experiment'])],check=True)
+                e2=reconstruct_e2vid(cfg,split)  # finds the saved result, loads no network
             args=(cfg,split,sp,disk,e2); result={'label':row['label']}
             if run_smoke:
                 ids = smoke_ids

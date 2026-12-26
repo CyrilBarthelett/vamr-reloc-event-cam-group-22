@@ -11,6 +11,7 @@ WHAT IS TESTED (values in config.yaml)
   WP3-A  events matched directly (EI-Nexus), 33 ms window centered on the query time
   WP3-B  same, 470,000 events centered on the query time
   WP3-C  same, 33 ms window ending at the query time
+  WP3-10ms  same as WP3-A with a 10 ms window, the best duration of E04 on 01_peanuts_light
 
 WHAT STAYS THE SAME
 All settings of config/experiments/baseline.yaml. Only the scene changes.

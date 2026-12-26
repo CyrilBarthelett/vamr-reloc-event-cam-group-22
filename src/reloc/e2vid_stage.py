@@ -77,7 +77,7 @@ def reconstruct_e2vid(cfg,split_path):
                 row.update(n_events_target=n,win_start_s=float(ev.raw_to_s(ta)) if n else None,win_end_s=float(ev.raw_to_s(tb)) if n else None,duration_ms=round((tb-ta)/ev.scale*1000,3) if n else 0,events_per_pixel=round(n/(w*h),4))
                 row['status']='skipped_few_events' if n<s['min_events_to_reconstruct'] else ('ok_low_events' if n/(w*h)<s['low_events_per_pixel'] else 'ok')
                 if row['status'].startswith('ok'):
-                    arrays,dropped=read_arrays(ev,plan,w,h); row.update(n_events_fed_total=sum(map(len,arrays)),n_dropped_out_of_bounds=dropped)
+                    arrays,dropped=read_arrays(ev,plan,w,h); row.update(n_events_fed_total=sum(map(len,arrays)),n_dropped_out_of_bounds=dropped,warmup_used=sum(len(a)>0 for a in arrays[:-1]))
                     img=runner.reconstruct(arrays); rel='images/'+Path(q.name).stem+'.png'
                     if not cv2.imwrite(str(inside(tmp,rel)),img): raise IOError(rel)
                     row['png']=rel; required.append(rel)

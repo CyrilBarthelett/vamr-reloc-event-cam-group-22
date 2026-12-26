@@ -93,6 +93,9 @@ def build_disk_map(cfg,split_path):
     match_features.main(matcher_conf,pairs,features=features,matches=matches,overwrite=True)
     cam=json.loads(Path(cfg['paths']['calibration']).read_text())['cameras']['frame']
     model=reconstruction.main(work/'sfm_raw',images,pairs,features,matches,camera_mode=pycolmap.CameraMode.SINGLE,image_list=refs,image_options={'camera_model':cam['colmap_model'],'camera_params':','.join(f'{v:.12g}' for v in cam['params'])},mapper_options={'ba_refine_focal_length':not settings['fixed_intrinsics'],'ba_refine_principal_point':False,'ba_refine_extra_params':not settings['fixed_intrinsics']})
+    # hloc lets COLMAP write its log into the map folder. Close that file: Windows does not
+    # allow renaming a folder with an open file, which is the last step of saving the map.
+    pycolmap.logging.set_log_destination(pycolmap.logging.INFO,'')
     if model is None: raise RuntimeError('SfM failed')
     registered={model.images[i].name:model.images[i] for i in model.reg_image_ids()}; names=sorted(registered)
     if not set(names)<=set(refs): raise ValueError('Unexpected registered image')

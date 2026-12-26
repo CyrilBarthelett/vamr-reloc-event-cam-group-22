@@ -33,3 +33,12 @@ variants:
   set:
     localization.query_mode: events
     einexus.window: C
+# Not a baseline method: the best window duration found in E04 on 01_peanuts_light.
+- label: WP3-10ms
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: time
+      duration_ms: 10
+      anchor: center

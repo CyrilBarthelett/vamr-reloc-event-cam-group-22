@@ -248,7 +248,8 @@ def prepare_einexus_imports(repo_dir) -> dict:
         sys.path.remove(repo_dir)
     sys.path.insert(0, repo_dir)
     os.environ.setdefault('WANDB_MODE', 'disabled')
-    if importlib.util.find_spec('wandb') is None and 'wandb' not in sys.modules:
+    # Check sys.modules first: find_spec raises an error if our own stub is already loaded.
+    if 'wandb' not in sys.modules and importlib.util.find_spec('wandb') is None:
         sys.modules['wandb'] = types.ModuleType('wandb')
 
     silk = 'core.modules.image_extractors.silk_extractor'
