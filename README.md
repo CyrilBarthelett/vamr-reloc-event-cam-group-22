@@ -71,6 +71,9 @@ python scripts/run_localization.py --scene $SCENE --mode events --window A --spl
 
 # Step 6: make the tables and figures
 python scripts/analyze_results.py --comparison baseline
+
+# Extra: why do queries fail? Needs a finished experiment E01 on this scene
+python scripts/analyze_failures.py --scene $SCENE
 ```
 
 - **Choosing the scene:** `--scene` takes the name of a file in `config/scenes/`. Without it, the
