@@ -1,49 +1,81 @@
-condition,bin,method,queries,share_localized
-speed_m_s,0–0.5,WP1,126,0.9444444444444444
-speed_m_s,0.5–1,WP1,124,0.967741935483871
-speed_m_s,1–1.5,WP1,40,0.975
-speed_m_s,over 1.5,WP1,34,1.0
-speed_m_s,0–0.5,WP2,126,0.9841269841269841
-speed_m_s,0.5–1,WP2,124,0.9596774193548387
-speed_m_s,1–1.5,WP2,40,1.0
-speed_m_s,over 1.5,WP2,34,1.0
-speed_m_s,0–0.5,WP3-A,126,0.8174603174603174
-speed_m_s,0.5–1,WP3-A,124,0.7903225806451613
-speed_m_s,1–1.5,WP3-A,40,0.75
-speed_m_s,over 1.5,WP3-A,34,0.7352941176470589
-turning_deg_s,0–25,WP1,68,1.0
-turning_deg_s,25–50,WP1,118,1.0
-turning_deg_s,50–100,WP1,73,1.0
-turning_deg_s,over 100,WP1,65,0.8153846153846154
-turning_deg_s,0–25,WP2,68,1.0
-turning_deg_s,25–50,WP2,118,0.9915254237288136
-turning_deg_s,50–100,WP2,73,1.0
-turning_deg_s,over 100,WP2,65,0.9076923076923077
-turning_deg_s,0–25,WP3-A,68,0.9264705882352942
-turning_deg_s,25–50,WP3-A,118,0.8389830508474576
-turning_deg_s,50–100,WP3-A,73,0.8082191780821918
-turning_deg_s,over 100,WP3-A,65,0.5384615384615384
-nearest_map_deg,0–5,WP1,105,1.0
-nearest_map_deg,5–10,WP1,137,0.9854014598540146
-nearest_map_deg,10–20,WP1,66,0.9393939393939394
-nearest_map_deg,over 20,WP1,16,0.625
-nearest_map_deg,0–5,WP2,105,1.0
-nearest_map_deg,5–10,WP2,137,0.9854014598540146
-nearest_map_deg,10–20,WP2,66,1.0
-nearest_map_deg,over 20,WP2,16,0.6875
-nearest_map_deg,0–5,WP3-A,105,0.8666666666666667
-nearest_map_deg,5–10,WP3-A,137,0.8540145985401459
-nearest_map_deg,10–20,WP3-A,66,0.6666666666666666
-nearest_map_deg,over 20,WP3-A,16,0.25
-brightness,0–30,WP1,61,0.9672131147540983
-brightness,30–50,WP1,62,1.0
-brightness,50–70,WP1,124,0.9435483870967742
-brightness,over 70,WP1,77,0.961038961038961
-brightness,0–30,WP2,61,0.9836065573770492
-brightness,30–50,WP2,62,1.0
-brightness,50–70,WP2,124,0.9758064516129032
-brightness,over 70,WP2,77,0.961038961038961
-brightness,0–30,WP3-A,61,0.639344262295082
-brightness,30–50,WP3-A,62,0.9354838709677419
-brightness,50–70,WP3-A,124,0.7903225806451613
-brightness,over 70,WP3-A,77,0.7922077922077922
+condition,bin,method,queries,localized,share_localized
+speed_m_s,0–0.5,WP1,126,119,0.9444444444444444
+speed_m_s,0.5–1,WP1,124,120,0.967741935483871
+speed_m_s,1–1.5,WP1,40,39,0.975
+speed_m_s,over 1.5,WP1,34,34,1.0
+speed_m_s,0–0.5,WP2,126,124,0.9841269841269841
+speed_m_s,0.5–1,WP2,124,119,0.9596774193548387
+speed_m_s,1–1.5,WP2,40,40,1.0
+speed_m_s,over 1.5,WP2,34,34,1.0
+speed_m_s,0–0.5,WP3-A,126,103,0.8174603174603174
+speed_m_s,0.5–1,WP3-A,124,98,0.7903225806451613
+speed_m_s,1–1.5,WP3-A,40,30,0.75
+speed_m_s,over 1.5,WP3-A,34,25,0.7352941176470589
+speed_m_s,0–0.5,WP3-A + filter,126,104,0.8253968253968254
+speed_m_s,0.5–1,WP3-A + filter,124,111,0.8951612903225806
+speed_m_s,1–1.5,WP3-A + filter,40,36,0.9
+speed_m_s,over 1.5,WP3-A + filter,34,33,0.9705882352941176
+turning_deg_s,0–25,WP1,68,68,1.0
+turning_deg_s,25–50,WP1,118,118,1.0
+turning_deg_s,50–100,WP1,73,73,1.0
+turning_deg_s,over 100,WP1,65,53,0.8153846153846154
+turning_deg_s,0–25,WP2,68,68,1.0
+turning_deg_s,25–50,WP2,118,117,0.9915254237288136
+turning_deg_s,50–100,WP2,73,73,1.0
+turning_deg_s,over 100,WP2,65,59,0.9076923076923077
+turning_deg_s,0–25,WP3-A,68,63,0.9264705882352942
+turning_deg_s,25–50,WP3-A,118,99,0.8389830508474576
+turning_deg_s,50–100,WP3-A,73,59,0.8082191780821918
+turning_deg_s,over 100,WP3-A,65,35,0.5384615384615384
+turning_deg_s,0–25,WP3-A + filter,68,63,0.9264705882352942
+turning_deg_s,25–50,WP3-A + filter,118,110,0.9322033898305084
+turning_deg_s,50–100,WP3-A + filter,73,69,0.9452054794520548
+turning_deg_s,over 100,WP3-A + filter,65,42,0.6461538461538462
+nearest_map_cm,0–5,WP1,59,55,0.9322033898305084
+nearest_map_cm,5–10,WP1,75,72,0.96
+nearest_map_cm,10–20,WP1,113,111,0.9823008849557522
+nearest_map_cm,over 20,WP1,77,74,0.961038961038961
+nearest_map_cm,0–5,WP2,59,56,0.9491525423728814
+nearest_map_cm,5–10,WP2,75,75,1.0
+nearest_map_cm,10–20,WP2,113,112,0.9911504424778761
+nearest_map_cm,over 20,WP2,77,74,0.961038961038961
+nearest_map_cm,0–5,WP3-A,59,52,0.8813559322033898
+nearest_map_cm,5–10,WP3-A,75,59,0.7866666666666666
+nearest_map_cm,10–20,WP3-A,113,91,0.8053097345132744
+nearest_map_cm,over 20,WP3-A,77,54,0.7012987012987013
+nearest_map_cm,0–5,WP3-A + filter,59,52,0.8813559322033898
+nearest_map_cm,5–10,WP3-A + filter,75,60,0.8
+nearest_map_cm,10–20,WP3-A + filter,113,102,0.9026548672566371
+nearest_map_cm,over 20,WP3-A + filter,77,70,0.9090909090909091
+nearest_map_deg,0–5,WP1,105,105,1.0
+nearest_map_deg,5–10,WP1,137,135,0.9854014598540146
+nearest_map_deg,10–20,WP1,66,62,0.9393939393939394
+nearest_map_deg,over 20,WP1,16,10,0.625
+nearest_map_deg,0–5,WP2,105,105,1.0
+nearest_map_deg,5–10,WP2,137,135,0.9854014598540146
+nearest_map_deg,10–20,WP2,66,66,1.0
+nearest_map_deg,over 20,WP2,16,11,0.6875
+nearest_map_deg,0–5,WP3-A,105,91,0.8666666666666667
+nearest_map_deg,5–10,WP3-A,137,117,0.8540145985401459
+nearest_map_deg,10–20,WP3-A,66,44,0.6666666666666666
+nearest_map_deg,over 20,WP3-A,16,4,0.25
+nearest_map_deg,0–5,WP3-A + filter,105,96,0.9142857142857143
+nearest_map_deg,5–10,WP3-A + filter,137,127,0.927007299270073
+nearest_map_deg,10–20,WP3-A + filter,66,54,0.8181818181818182
+nearest_map_deg,over 20,WP3-A + filter,16,7,0.4375
+brightness,0–30,WP1,61,59,0.9672131147540983
+brightness,30–50,WP1,62,62,1.0
+brightness,50–70,WP1,124,117,0.9435483870967742
+brightness,over 70,WP1,77,74,0.961038961038961
+brightness,0–30,WP2,61,60,0.9836065573770492
+brightness,30–50,WP2,62,62,1.0
+brightness,50–70,WP2,124,121,0.9758064516129032
+brightness,over 70,WP2,77,74,0.961038961038961
+brightness,0–30,WP3-A,61,39,0.639344262295082
+brightness,30–50,WP3-A,62,58,0.9354838709677419
+brightness,50–70,WP3-A,124,98,0.7903225806451613
+brightness,over 70,WP3-A,77,61,0.7922077922077922
+brightness,0–30,WP3-A + filter,61,46,0.7540983606557377
+brightness,30–50,WP3-A + filter,62,61,0.9838709677419355
+brightness,50–70,WP3-A + filter,124,109,0.8790322580645161
+brightness,over 70,WP3-A + filter,77,68,0.8831168831168831

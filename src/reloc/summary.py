@@ -20,13 +20,17 @@ from .failures import by_token
 
 THRESHOLDS=((.10,3.),(.25,5.),(.50,10.))
 NAMES=[f'{100*t:.0f} cm / {a:.0f}°' for t,a in THRESHOLDS]
-METHODS={'WP1':'#257de0','WP2':'#f47230','WP3-A':'#00b894'}   # methods shown in the line plots
+FILTER=' + filter'      # added to the names of the E08 runs: WP3 without its uncertain matches
+# Methods shown in the line plots: color and line style. WP3-A has one color, with and without the filter.
+METHODS={'WP1':('#257de0','-'),'WP2':('#f47230','-'),'WP3-A':('#00b894',(0,(3,1.5))),'WP3-A'+FILTER:('#00b894','-')}
+# E08 chose its limit on these scenes. The other scenes are the fair test of the filter.
+TUNED=('00_peanuts_dark','01_peanuts_light','08_peanuts_running')
 SHADES=('#0d3f7a','#257de0','#93bff0')                        # strict to loose threshold
 SWEEPS={'E02':('WP2: events per window','events (thousands)',1e-3),'E03':('WP2: window length','ms',1),'E07':('WP2: warm-up windows','windows',1),
         'E04':('WP3: window length','ms',1),'E05':('WP3: events per window','events (thousands)',1e-3),'E06':('WP3: window position','',None)}
 # Limits of the bins of the robustness plot, chosen by hand.
 BINS={'speed_m_s':('Camera speed (m/s)',(0,.5,1,1.5,9)),'turning_deg_s':('Turning speed (°/s)',(0,25,50,100,999)),
-      'nearest_map_deg':('Angle to nearest map image (°)',(0,5,10,20,180)),'brightness':('Mean image brightness (0-255)',(0,30,50,70,255))}
+      'nearest_map_cm':('Distance to nearest map image (cm)',(0,5,10,20,999)),'nearest_map_deg':('Angle to nearest map image (°)',(0,5,10,20,180)),'brightness':('Mean image brightness (0-255)',(0,30,50,70,255))}
 
 def passed(d,t,a): return d.success.astype(bool)&(d.err_t_m<=t)&(d.err_r_deg_corr<=a)
 
@@ -57,6 +61,28 @@ def reconstruction_time(root,run):
 
 def table(root,items): return pd.DataFrame([row(e,s,v,r,reconstruction_time(root,r)) for e,s,v,r in items])
 
+def with_filter(t):
+    """Rows of E01, each WP3 variant followed by the same variant of E08.
+    Where E01 has no WP3-10ms, the same run is variant 10 of E04."""
+    a=t[t.experiment=='E01']; e=t[(t.experiment=='E04')&(t.variant=='10')&t.scene.isin(a.scene)&~t.scene.isin(a[a.variant=='WP3-10ms'].scene)]; a=pd.concat([a,e.assign(variant='WP3-10ms')]); b=t[t.experiment=='E08']; b=b.assign(variant=b.variant+FILTER); order=[v+f for v in ('WP1','WP2','WP3-A','WP3-B','WP3-C','WP3-10ms') for f in ('',FILTER)]
+    d=pd.concat([a,b[b.scene.isin(a.scene)]]); return d.assign(k=d.variant.map({v:i for i,v in enumerate(order)})).sort_values(['scene','k'],kind='stable').drop(columns='k')
+
+def role(scene): return 'filter limit chosen here' if scene in TUNED else 'not used to choose the limit'
+
+def filter_effect(items):
+    """One row per scene and WP3 variant: how many queries (25 cm / 5 deg) the filter fixes and breaks."""
+    runs={(s,v):r['data'].set_index('query_name') for e,s,v,r in items if e=='E01'}
+    for e,s,v,r in items:
+        if e=='E04' and v=='10': runs.setdefault((s,'WP3-10ms'),r['data'].set_index('query_name'))
+    rows=[]
+    for e,s,v,r in items:
+        if e!='E08' or (s,v) not in runs: continue
+        a=runs[s,v]; b=r['data'].set_index('query_name')
+        if set(a.index)!=set(b.index): raise ValueError(f'E01 and E08 use different queries: {s} {v}')
+        a=passed(a,*THRESHOLDS[1]); b=passed(b,*THRESHOLDS[1]).reindex(a.index)
+        rows.append(dict(scene=s,limit_chosen_here=s in TUNED,variant=v,queries=len(a),without_filter=int(a.sum()),with_filter=int(b.sum()),fixed=int((b&~a).sum()),broken=int((a&~b).sum())))
+    return pd.DataFrame(rows)
+
 def markdown(t):
     lines=['# All results','','Number of queries localized within each limit (rotation corrected), and median errors.']
     for (e,s),g in t.groupby(['experiment','scene'],sort=False):
@@ -71,28 +97,31 @@ def summarize(root):
     import matplotlib.pyplot as plt
     root=Path(root).resolve(); out=root/'experiments/summary'; items=collect(root); t=table(root,items); out.mkdir(exist_ok=True)
     t.to_csv(out/'all_results.csv',index=False); (out/'all_results.md').write_text(markdown(t),encoding='utf-8')
+    effect=filter_effect(items); effect.to_csv(out/'filter_effect.csv',index=False)
     plt.rcParams.update({'font.size':9,'axes.spines.top':False,'axes.spines.right':False,'axes.grid':True,'grid.color':'#e4e4e0','grid.linewidth':.6,'axes.axisbelow':True})
     def save(fig,name):
         for ext in ('png','pdf'): fig.savefig(out/f'{name}.{ext}',bbox_inches='tight',dpi=170)
         plt.close(fig)
-    base=t[t.experiment=='E01']; scenes=list(base.scene.unique()); runs={(s,v):r for e,s,v,r in items if e=='E01'}
+    base=with_filter(t); scenes=list(base.scene.unique()); runs={(s,v+(FILTER if e=='E08' else '')):r for e,s,v,r in items if e in ('E01','E08')}
     # 1. All methods on all scenes.
-    fig,axs=plt.subplots(1,len(scenes),figsize=(3.3*len(scenes),2.7),sharex=True,squeeze=False)
+    fig,axs=plt.subplots(1,len(scenes),figsize=(3.6*len(scenes),4.2),sharex=True,squeeze=False)
     for ax,s in zip(axs[0],scenes):
         g=base[base.scene==s]; y=np.arange(len(g))[::-1]
         for n,c,m,shift in zip(NAMES,SHADES,'os^',(.22,0,-.22)): ax.scatter(g['recall '+n],y+shift,color=c,marker=m,s=42,edgecolor='white',lw=.8,label='within '+n,zorder=3)
-        ax.set_yticks(y,g.variant); ax.set_xlim(20,103); ax.set_xlabel('Localized queries (%)'); ax.set_title(f'{s} ({g.queries.iloc[0]} queries)',loc='left',fontsize=9)
-    fig.legend(*axs[0,0].get_legend_handles_labels(),loc='upper center',ncol=3,frameon=False,bbox_to_anchor=(.5,1.09)); fig.tight_layout(); save(fig,'recall_by_scene')
+        ax.set_yticks(y,g.variant); ax.set_xlim(20,103); ax.set_xlabel('Localized queries (%)'); ax.set_title(f'{s} ({g.queries.iloc[0]} queries)\n{role(s)}',loc='left',fontsize=9)
+        for a,b in zip(y,g[NAMES[1]]): ax.text(1.02,a,str(b),transform=ax.get_yaxis_transform(),va='center',fontsize=8)
+    fig.legend(*axs[0,0].get_legend_handles_labels(),loc='upper center',ncol=3,frameon=False,bbox_to_anchor=(.5,1.06)); fig.tight_layout()
+    fig.text(.5,-.01,'Numbers on the right: queries within 25 cm / 5°',ha='center',va='top',fontsize=8); save(fig,'recall_by_scene')
     # 2. Error curves.
     fig,axs=plt.subplots(2,len(scenes),figsize=(3.3*len(scenes),5),sharey=True,squeeze=False)
     for j,s in enumerate(scenes):
-        for v,c in METHODS.items():
+        for v,(c,ls) in METHODS.items():
             if (s,v) not in runs: continue
             d=runs[s,v]['data']; ok=d.success.astype(bool)
-            for ax,x in ((axs[0,j],100*d.err_t_m[ok]),(axs[1,j],d.err_r_deg_corr[ok])): ax.step(np.sort(x),100*np.arange(1,len(x)+1)/len(d),where='post',color=c,lw=2,label=v)
+            for ax,x in ((axs[0,j],100*d.err_t_m[ok]),(axs[1,j],d.err_r_deg_corr[ok])): ax.step(np.sort(x),100*np.arange(1,len(x)+1)/len(d),where='post',color=c,ls=ls,lw=2,label=v)
         axs[0,j].set(xscale='log',xlabel='Position error (cm)',xlim=(.3,300)); axs[1,j].set(xscale='log',xlabel='Rotation error (°)',xlim=(.1,180)); axs[0,j].set_title(s,loc='left',fontsize=9)
     for ax in axs[:,0]: ax.set_ylabel('Queries below error (%)')
-    fig.legend(*axs[0,0].get_legend_handles_labels(),loc='upper center',ncol=3,frameon=False,bbox_to_anchor=(.5,1.04)); fig.tight_layout(); save(fig,'error_curves')
+    fig.legend(*axs[0,0].get_legend_handles_labels(),loc='upper center',ncol=4,frameon=False,bbox_to_anchor=(.5,1.04)); fig.tight_layout(); save(fig,'error_curves')
     # 3. Settings tested in E02 to E07.
     fig,axs=plt.subplots(2,3,figsize=(10,5.2),sharey=True); sweep_scenes=set()
     for ax,(e,(title,unit,scale)) in zip(axs.flat,SWEEPS.items()):
@@ -112,23 +141,43 @@ def summarize(root):
         if not f.is_file(): print('No failure analysis, left out of the robustness plot:',s); continue
         c=pd.read_csv(f).set_index('query_name')
         for v in METHODS:
-            d=runs[s,v]['data'].set_index('query_name'); parts.append(c[list(BINS)].assign(scene=s,method=v,ok=passed(d,*THRESHOLDS[1]).reindex(c.index)))
+            if (s,v) not in runs: continue
+            d=runs[s,v]['data'].set_index('query_name')
+            if set(d.index)!=set(c.index): raise ValueError(f'Conditions and results have different queries: {s} {v}')
+            parts.append(c[list(BINS)].assign(scene=s,method=v,ok=passed(d,*THRESHOLDS[1]).reindex(c.index)))
     if parts:
-        d=pd.concat(parts); rows=[]; fig,axs=plt.subplots(1,len(BINS),figsize=(3.1*len(BINS),3),sharey=True)
+        d=pd.concat(parts); rows=[]; fig,axs=plt.subplots(1,len(BINS),figsize=(3.1*len(BINS),3.6),sharey=True)
         for ax,(k,(label,edges)) in zip(axs,BINS.items()):
             names=[f'{a:g}–{b:g}' if i<len(edges)-2 else f'over {a:g}' for i,(a,b) in enumerate(zip(edges,edges[1:]))]
             g=d.assign(bin=pd.cut(d[k],edges,labels=names,include_lowest=True)).groupby(['method','bin'],observed=False).ok.agg(['mean','size']).reset_index()
-            for v,c in METHODS.items():
-                h=g[g.method==v]; ax.plot(range(len(names)),100*h['mean'].astype(float),color=c,marker='o',ms=6,lw=2,label=v)
-            n=g[g.method=='WP1']['size']; ax.set_xticks(range(len(names)),[f'{a}\nn={b}' for a,b in zip(names,n)],fontsize=8); ax.set_xlabel(label); ax.set_ylim(0,103); rows.append(g.assign(condition=k))
-        axs[0].set_ylabel('Within 25 cm / 5° (%)'); fig.legend(*axs[0].get_legend_handles_labels(),loc='upper center',ncol=3,frameon=False,bbox_to_anchor=(.5,1.1)); fig.tight_layout(); save(fig,'robustness')
-        r=pd.concat(rows).rename(columns={'mean':'share_localized','size':'queries'}); r[['condition','bin','method','queries','share_localized']].to_csv(out/'robustness.csv',index=False)
-    # 5. Computing time.
-    fig,axs=plt.subplots(1,len(scenes),figsize=(3.3*len(scenes),2.5),squeeze=False)
+            for v,(c,ls) in METHODS.items():
+                h=g[g.method==v]
+                if h.empty: continue
+                ax.plot(range(len(names)),100*h['mean'].astype(float),color=c,ls=ls,marker='o',ms=6,lw=2,label=v)
+            g['localized']=(g['mean']*g['size']).fillna(0).round().astype(int); count={v:h.localized.tolist() for v,h in g.groupby('method')}; n=g[g.method=='WP1']['size'].tolist()
+            ticks=[f'{a}\n{b} queries' for a,b in zip(names,n)]
+            if 'WP3-A'+FILTER in count: ticks=[f'{a}\n{b}→{c}' for a,b,c in zip(ticks,count['WP3-A'],count['WP3-A'+FILTER])]
+            ax.set_xticks(range(len(names)),ticks,fontsize=7.5); ax.set_xlabel(label); ax.set_ylim(0,103); rows.append(g.assign(condition=k))
+        axs[0].set_ylabel('Within 25 cm / 5° (%)'); fig.legend(*axs[0].get_legend_handles_labels(),loc='upper center',ncol=4,frameon=False,bbox_to_anchor=(.5,1.08)); fig.tight_layout()
+        fig.text(.5,-.01,'Last line under each group: localized queries of WP3-A without → with the filter. Same queries and groups for all methods. All scenes together; the filter limit was chosen on the peanuts scenes.',ha='center',va='top',fontsize=8); save(fig,'robustness')
+        r=pd.concat(rows).rename(columns={'mean':'share_localized','size':'queries'}); r[['condition','bin','method','queries','localized','share_localized']].to_csv(out/'robustness.csv',index=False)
+    # 5. The filter alone: scenes used to choose its limit against scenes that were not.
+    if len(effect):
+        fig,axs=plt.subplots(1,2,figsize=(9,3),sharey=True)
+        for ax,(tuned,title) in zip(axs,((True,'Peanuts scenes: limit chosen here'),(False,'Rocket scenes: not used to choose the limit'))):
+            g=effect[effect.limit_chosen_here==tuned].groupby('variant')[['queries','without_filter','with_filter','fixed','broken']].sum().reindex(['WP3-A','WP3-B','WP3-C','WP3-10ms']).dropna().astype(int)
+            for y,(v,r) in enumerate(g.iterrows()):
+                a,b=100*r.without_filter/r.queries,100*r.with_filter/r.queries; ax.plot([a,b],[y,y],color='#00b894',lw=2,zorder=2)
+                ax.scatter([a],[y],s=48,facecolor='white',edgecolor='#00b894',lw=1.8,zorder=3,label='without filter' if not y else None); ax.scatter([b],[y],s=48,color='#00b894',zorder=3,label='with filter' if not y else None)
+                ax.text(1.02,y,f'{r.without_filter}→{r.with_filter} of {r.queries}  (+{r.fixed} −{r.broken})',transform=ax.get_yaxis_transform(),va='center',fontsize=8)
+            ax.set_yticks(range(len(g)),g.index); ax.set_ylim(3.5,-.5); ax.set_xlim(60,101); ax.set_xlabel('Within 25 cm / 5° (%)'); ax.set_title(title,loc='left',fontsize=9)
+        fig.legend(*axs[0].get_legend_handles_labels(),loc='upper center',ncol=2,frameon=False,bbox_to_anchor=(.5,1.09)); fig.tight_layout(); save(fig,'filter_effect')
+    # 6. Computing time.
+    fig,axs=plt.subplots(1,len(scenes),figsize=(3.6*len(scenes),3.6),squeeze=False)
     for ax,s in zip(axs[0],scenes):
         g=base[base.scene==s]; y=np.arange(len(g))[::-1]; e=g.reconstruction_s.fillna(0)
         ax.barh(y,g.localization_s,height=.6,color='#257de0',label='matching and pose'); ax.barh(y,e,left=g.localization_s,height=.6,color='#f47230',label='E2VID reconstruction')
         for a,b in zip(y,g.localization_s+e): ax.text(b,a,f' {b:.1f}',va='center',fontsize=8)
         ax.set_yticks(y,g.variant); ax.grid(axis='y',visible=False); ax.margins(x=.15); ax.set_xlabel('Median time per query (s)'); ax.set_title(s,loc='left',fontsize=9)
-    fig.legend(*axs[0,0].get_legend_handles_labels(),loc='upper center',ncol=2,frameon=False,bbox_to_anchor=(.5,1.1)); fig.tight_layout(); save(fig,'computing_time')
+    fig.legend(*axs[0,0].get_legend_handles_labels(),loc='upper center',ncol=2,frameon=False,bbox_to_anchor=(.5,1.07)); fig.tight_layout(); save(fig,'computing_time')
     return out

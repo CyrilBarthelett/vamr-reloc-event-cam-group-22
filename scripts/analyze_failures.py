@@ -16,6 +16,9 @@ EXAMPLE (from the project folder)
 OPTIONS
   --scene             scene to look at
   --experiment        folder in experiments/ (default: E01_baseline_generalization)
+                      E08_wp3_confidence shows WP3 without its uncertain matches, next to
+                      WP1 and WP2 from E01. Its examples are queries that still fail, and up
+                      to two that the filter fixed ("was" is WP3-A of E01)
   --confidence-test   also compute the WP3 poses again (minutes to an hour, only CPU)
   --limits            confidence limits to test (default: 0 0.1 0.2; 0 = keep all matches)
 

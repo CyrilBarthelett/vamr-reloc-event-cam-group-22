@@ -1,0 +1,28 @@
+# E10: What does the reconstruction by E2VID add to a plain picture of the events?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. Labels must be unique.
+#
+# Settings used here:
+# e2vid.model: E2VID_lightweight = image reconstructed by the E2VID network,
+#   event_picture = events added up per pixel, without a network (src/reloc/event_picture.py).
+# e2vid.warmup_windows: earlier windows processed first. 0 for both variants, so that both
+#   see the same events.
+# The window (107,520 events, centered on the query time) comes from the baseline.
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: E2VID-no-warmup
+  set:
+    localization.query_mode: e2vid
+    e2vid.warmup_windows: 0
+- label: event-picture
+  set:
+    localization.query_mode: e2vid
+    e2vid.model: event_picture
+    e2vid.warmup_windows: 0

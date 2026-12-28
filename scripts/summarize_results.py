@@ -1,17 +1,20 @@
 """Extra step: put the results of all experiments into tables and figures.
 
 NEEDS
-  finished experiments E01 to E07 (their runs_full.csv) and their runs in artifacts/. No GPU.
+  finished experiments E01 to E08 (their runs_full.csv) and their runs in artifacts/. No GPU.
   For the robustness figure first run scripts/analyze_failures.py on every scene of E01.
 
 GIVES
   experiments/summary/
     all_results.md, all_results.csv   every run: recall, median errors, computing time
-    recall_by_scene                   all methods on all scenes (E01)
-    error_curves                      share of queries below every error (E01)
+    recall_by_scene                   all methods on all scenes (E01), WP3 also with filter (E08)
+    error_curves                      share of queries below every error (E01, E08)
     settings                          effect of the settings tested in E02 to E07
-    robustness (also .csv)            recall against motion, map coverage and brightness (E01)
-    computing_time                    time per query (E01)
+    filter_effect (also .csv)         what the filter fixes and breaks (E08 against E01), apart for the
+                                      scenes used to choose its limit and the others
+    robustness (also .csv)            recall against motion, map coverage and brightness (E01, E08)
+    computing_time                    time per query (E01, E08)
+  "+ filter" is WP3 without its matches below a confidence of 0.1.
   Figures are saved as PNG and PDF.
 
 EXAMPLE (from the project folder)

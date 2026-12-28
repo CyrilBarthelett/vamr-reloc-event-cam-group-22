@@ -153,3 +153,78 @@ Number of queries localized within each limit (rotation corrected), and median e
 | WP3-B | 101 | 116 | 123 | 5.2 cm, 1.29° | 19.5 s |
 | WP3-C | 112 | 119 | 122 | 4.8 cm, 0.88° | 19.6 s |
 | WP3-10ms | 106 | 118 | 121 | 4.8 cm, 1.03° | 22.1 s |
+
+## E09, 00_peanuts_dark (22 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| WP2-A | 21 | 22 | 22 | 2.2 cm, 0.88° | 3.8 s + 3.0 s reconstruction |
+| WP2-B | 22 | 22 | 22 | 2.3 cm, 0.82° | 1.3 s + 2.0 s reconstruction |
+| WP2-C | 22 | 22 | 22 | 1.8 cm, 0.66° | 1.2 s + 1.8 s reconstruction |
+
+## E09, 01_peanuts_light (43 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| WP2-A | 36 | 40 | 40 | 6.1 cm, 1.57° | 6.0 s + 4.7 s reconstruction |
+| WP2-B | 37 | 40 | 41 | 6.5 cm, 1.55° | 5.6 s + 3.0 s reconstruction |
+| WP2-C | 38 | 40 | 41 | 5.5 cm, 1.22° | 5.4 s + 2.8 s reconstruction |
+
+## E09, 02_rocket_earth_light (56 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| WP2-A | 44 | 46 | 48 | 2.9 cm, 1.00° | 2.1 s + 2.0 s reconstruction |
+| WP2-B | 51 | 53 | 53 | 3.0 cm, 1.06° | 2.2 s + 1.7 s reconstruction |
+| WP2-C | 48 | 48 | 49 | 2.6 cm, 0.86° | 2.1 s + 2.0 s reconstruction |
+
+## E09, 03_rocket_earth_dark (80 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| WP2-A | 75 | 79 | 79 | 1.9 cm, 1.11° | 3.5 s + 1.7 s reconstruction |
+| WP2-B | 77 | 79 | 79 | 2.1 cm, 0.83° | 3.4 s + 1.7 s reconstruction |
+| WP2-C | 79 | 79 | 79 | 1.8 cm, 0.70° | 3.3 s + 1.8 s reconstruction |
+
+## E09, 08_peanuts_running (123 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| WP2-A | 115 | 120 | 123 | 3.3 cm, 1.19° | 4.8 s + 1.7 s reconstruction |
+| WP2-B | 116 | 123 | 123 | 3.4 cm, 1.16° | 4.8 s + 1.7 s reconstruction |
+| WP2-C | 123 | 123 | 123 | 2.8 cm, 0.75° | 5.7 s + 2.0 s reconstruction |
+
+## E10, 00_peanuts_dark (22 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| E2VID-no-warmup | 21 | 21 | 21 | 2.0 cm, 0.86° | 1.5 s + 0.2 s reconstruction |
+| event-picture | 22 | 22 | 22 | 2.0 cm, 0.74° | 1.6 s + 0.1 s reconstruction |
+
+## E10, 01_peanuts_light (43 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| E2VID-no-warmup | 39 | 40 | 41 | 5.5 cm, 1.35° | 2.6 s + 0.2 s reconstruction |
+| event-picture | 39 | 41 | 41 | 5.6 cm, 1.28° | 2.1 s + 0.1 s reconstruction |
+
+## E10, 02_rocket_earth_light (56 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| E2VID-no-warmup | 49 | 50 | 51 | 2.7 cm, 0.90° | 4.5 s + 0.2 s reconstruction |
+| event-picture | 52 | 52 | 54 | 2.5 cm, 0.86° | 4.3 s + 0.1 s reconstruction |
+
+## E10, 03_rocket_earth_dark (80 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| E2VID-no-warmup | 79 | 79 | 79 | 1.9 cm, 0.72° | 7.4 s + 0.2 s reconstruction |
+| event-picture | 79 | 79 | 79 | 2.0 cm, 0.64° | 6.9 s + 0.1 s reconstruction |
+
+## E10, 08_peanuts_running (123 queries)
+
+| Variant | 10 cm / 3° | 25 cm / 5° | 50 cm / 10° | Median error | Time per query |
+|---|---|---|---|---|---|
+| E2VID-no-warmup | 123 | 123 | 123 | 2.9 cm, 0.81° | 5.2 s + 0.3 s reconstruction |
+| event-picture | 123 | 123 | 123 | 2.8 cm, 0.80° | 4.8 s + 0.1 s reconstruction |

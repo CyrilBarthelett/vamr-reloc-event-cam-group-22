@@ -21,6 +21,7 @@ from .config import sha256_file
 from . import evaluate as ev, superpoint_localize as sl
 
 FAIL_M,FAIL_DEG=.25,5.
+FILTERED='E08_wp3_confidence'   # its runs are WP3 only; WP1 and WP2 are taken from E01 for comparison
 SPEED_DT_S=.01      # speeds are measured from 10 ms before to 10 ms after the query
 EVENT_MS=33         # event window used for the event count and the event pictures
 
@@ -77,7 +78,10 @@ def analyze_failures(root,scene_name,experiment='E01_baseline_generalization',ma
     import matplotlib.pyplot as plt
     from .data import load_scene
     from .einexus import EventUndistorter,render_events
-    root=Path(root).resolve(); runs=read_runs(root,scene_name,experiment); out=root/'experiments'/experiment/'results'/scene_name/'failures'; out.mkdir(parents=True,exist_ok=True)
+    root=Path(root).resolve(); runs=read_runs(root,scene_name,experiment); wp3='WP3-A'; before=None
+    if experiment==FILTERED:
+        base=read_runs(root,scene_name,'E01_baseline_generalization'); runs={**{m:base[m] for m in ('WP1','WP2') if m in base},**runs}; wp3='WP3-A + filter'; before=base.get('WP3-A')
+    out=root/'experiments'/experiment/'results'/scene_name/'failures'; out.mkdir(parents=True,exist_ok=True)
     first=next(iter(runs.values())); split,spmap=upstream(root,first); cfg=json.loads((runs.get('WP3-A',first)/'resolved_config.json').read_text())
     images=Path(cfg['paths']['files']['images_dir']); scene=load_scene(cfg,with_events=True,check_files=False)
     try:
@@ -87,6 +91,12 @@ def analyze_failures(root,scene_name,experiment='E01_baseline_generalization',ma
             d[m+'_cm']=100*r.err_t_m; d[m+'_deg']=r.err_r_deg_corr; d[m+'_inliers']=r.num_inliers
             fails[m]=~(r.success.astype(bool)&(r.err_t_m<=FAIL_M)&(r.err_r_deg_corr<=FAIL_DEG)); d[m+'_fails']=fails[m]
             short[m]=['no pose' if not np.isfinite(a) else f'{100*a:.0f} cm, {b:.0f}°' for a,b in zip(r.err_t_m,r.err_r_deg_corr)]
+        fixed=broken=pd.Series(False,index=d.index)
+        if before is not None:      # E08: what the filter changed, against the same window in E01
+            if upstream(root,before)!=(split,spmap): raise ValueError('E01 and E08 use a different split or map')
+            r=pd.read_csv(before/'results.csv').set_index('query_name').loc[d.index]; old=~(r.success.astype(bool)&(r.err_t_m<=FAIL_M)&(r.err_r_deg_corr<=FAIL_DEG))
+            old_short=['no pose' if not np.isfinite(a) else f'{100*a:.0f} cm, {b:.0f}°' for a,b in zip(r.err_t_m,r.err_r_deg_corr)]
+            fixed=old&~fails['WP3-A']; broken=~old&fails['WP3-A']; d['WP3-A_fails_without_filter']=old
         d.round(4).to_csv(out/'conditions.csv')
         def save(fig,name):
             for ext in ('png','pdf'): fig.savefig(out/f'{name}.{ext}',bbox_inches='tight',dpi=170)
@@ -97,19 +107,23 @@ def analyze_failures(root,scene_name,experiment='E01_baseline_generalization',ma
             f=fails[m]
             ax.scatter(d.turning_deg_s[~f],d.nearest_map_deg[~f],s=34,facecolor='none',edgecolor='#2a78d6',lw=1.4,label='localized')
             ax.scatter(d.turning_deg_s[f],d.nearest_map_deg[f],s=52,marker='X',color='#d03b3b',edgecolor='white',lw=.7,label='failed')
-            ax.set_title(f'{m}: {f.sum()} of {len(f)} fail',fontsize=10,loc='left'); ax.set_xlabel('Turning speed (°/s)'); ax.grid(color='#e4e4e0',lw=.6); ax.set_axisbelow(True); ax.spines[['top','right']].set_visible(False)
-        axs[0,0].set_ylabel('Angle to nearest map image (°)'); h,l=axs[0,0].get_legend_handles_labels(); fig.legend(h,l,loc='upper center',ncol=2,frameon=False,bbox_to_anchor=(.5,1.08)); fig.tight_layout(); save(fig,'conditions')
+            if before is not None and m=='WP3-A': ax.scatter(d.turning_deg_s[fixed],d.nearest_map_deg[fixed],s=42,marker='D',color='#1f9d55',edgecolor='white',lw=.7,label='fixed by the filter')
+            ax.set_title(f'{wp3 if m=="WP3-A" else m}: {f.sum()} of {len(f)} fail'+(f'\n({fixed.sum()} fixed, {broken.sum()} newly failing)' if before is not None and m=='WP3-A' else ''),fontsize=10,loc='left'); ax.set_xlabel('Turning speed (°/s)'); ax.grid(color='#e4e4e0',lw=.6); ax.set_axisbelow(True); ax.spines[['top','right']].set_visible(False)
+        axs[0,0].set_ylabel('Angle to nearest map image (°)'); h,l=axs[0,-1].get_legend_handles_labels(); fig.legend(h,l,loc='upper center',ncol=3,frameon=False,bbox_to_anchor=(.5,1.08)); fig.tight_layout(); save(fig,'conditions')
         # Figure 2: examples, first the queries on which most methods fail.
         order=fails.sum(axis=1).sort_values(ascending=False,kind='stable'); pick=sorted(order[order>0].index[:max_examples])
+        if before is not None:      # the failures left with the filter, then up to two that it fixed
+            left=order[fails['WP3-A'].loc[order.index]].index; good=order[fixed.loc[order.index]].index[:2]; pick=sorted(left[:max_examples-len(good)])+sorted(good)
         if pick:
             cam=scene.calib.camera('event'); und=EventUndistorter(cam); times=scene.frames.set_index('filename').t_ref_s; e2=None
             if 'WP2' in runs:
                 e2=by_token(root/'artifacts'/scene_name/'e2vid',json.loads((runs['WP2']/'manifest.json').read_text())['identity']['dependencies']['e2vid']); png=pd.read_csv(e2/'reconstruction_manifest.csv').set_index('query_name').png
-            heads=['Camera image (WP1)','Reconstructed (WP2)',f'Events, {EVENT_MS} ms (WP3)','Nearest map image']; fig,axs=plt.subplots(len(pick),4,figsize=(12,2.55*len(pick)),squeeze=False)
+            heads=['Camera image (WP1)','Reconstructed (WP2)',f'Events, {EVENT_MS} ms ({wp3}'+(')' if before is None else '; was = without)'),'Nearest map image']; fig,axs=plt.subplots(len(pick),4,figsize=(12,2.55*len(pick)),squeeze=False)
             for row,n in zip(axs,pick):
                 x,y,p=undistorted_events(scene,und,cam,times[n]); i=d.index.get_loc(n); c=d.loc[n]
                 pics=[cv2.imread(str(images/n)),cv2.imread(str(e2/png[n])) if e2 is not None else None,render_events(x,y,p,cam.width,cam.height),cv2.imread(str(images/c.nearest_map))]
-                notes=[f'{int(Path(n).stem.split("_")[1])}: '+(short['WP1'][i] if 'WP1' in runs else ''),short['WP2'][i] if 'WP2' in runs else '',short['WP3-A'][i] if 'WP3-A' in runs else '',f'{c.nearest_map_cm:.0f} cm, {c.nearest_map_deg:.0f}° away; turning {c.turning_deg_s:.0f}°/s']
+                notes=[f'{int(Path(n).stem.split("_")[1])}: '+(short['WP1'][i] if 'WP1' in runs else ''),short['WP2'][i] if 'WP2' in runs else '',(short['WP3-A'][i] if 'WP3-A' in runs else '')+('' if before is None else f' (was {old_short[i]})'),f'{c.nearest_map_cm:.0f} cm, {c.nearest_map_deg:.0f}° away; turning {c.turning_deg_s:.0f}°/s']
+                if before is not None: notes[2]=('Fixed: ' if fixed[n] else 'Newly failing: ' if broken[n] else 'Still fails: ')+notes[2]
                 for ax,im,note in zip(row,pics,notes):
                     ax.axis('off'); ax.set_title(note,fontsize=9,loc='left')
                     if im is not None: ax.imshow(im[:,:,::-1])

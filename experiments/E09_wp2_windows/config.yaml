@@ -1,0 +1,39 @@
+# E09: Does WP2 keep its lead when it uses the event windows of WP3?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. To test another value, copy a variant and change
+# its label and value; labels must be unique.
+#
+# Settings used here:
+# e2vid.window_mode: time = a window is a fixed duration, count = a fixed number of events.
+# e2vid.t_ms, e2vid.n_events: duration in milliseconds, or number of events.
+# e2vid.t_ref_mode: center = centered on the query time, end = ending at it.
+# limits.n_events_max: largest window the code accepts; the baseline stops at 200,000.
+# The values are those of the EI-Nexus windows A, B and C in config/experiments/baseline.yaml.
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: WP2-A
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: time
+    e2vid.t_ms: 33
+    e2vid.t_ref_mode: center
+- label: WP2-B
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: count
+    e2vid.n_events: 470000
+    limits.n_events_max: 470000
+    e2vid.t_ref_mode: center
+- label: WP2-C
+  set:
+    localization.query_mode: e2vid
+    e2vid.window_mode: time
+    e2vid.t_ms: 33
+    e2vid.t_ref_mode: end

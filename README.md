@@ -77,6 +77,7 @@ python scripts/analyze_failures.py --scene $SCENE
 
 # Extra: tables and figures of all experiments, saved in experiments/summary/
 # (for the robustness figure, first run analyze_failures.py on every scene of E01)
+# To see what the filter of E08 changes, add --experiment E08_wp3_confidence to analyze_failures.py
 python scripts/summarize_results.py
 ```
 
@@ -110,6 +111,8 @@ python experiments/E01_baseline_generalization/run.py --scene $SCENE --split SPL
 | E06 | WP3: window centered on the query time, or ending at it? |
 | E07 | WP2: how many warm-up windows does E2VID need? |
 | E08 | WP3: does it help to drop matches with a confidence below 0.1? |
+| E09 | WP2: does it keep its lead over WP3 with the event windows of WP3? |
+| E10 | WP2: what does E2VID add to a plain picture of the events? |
 
 The tables are saved in the `results/` folder of the experiment.
 
