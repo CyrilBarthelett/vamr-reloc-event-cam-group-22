@@ -17,7 +17,7 @@ It uses small made-up data: no dataset, GPU or saved results are needed.
 """
 import unittest
 import numpy as np
-from reloc.superpoint_localize import fuse, unique_inliers, project_errors
+from reloc.superpoint_localize import drop_uncertain, fuse, unique_inliers, project_errors
 from reloc.artifacts import identity, digest
 from reloc.config import load_config
 from pathlib import Path
@@ -33,3 +33,12 @@ class Phase6(unittest.TestCase):
         c=load_config(Path(__file__).resolve().parents[1]); d=copy.deepcopy(c); d['experiment']['einexus']['window']='B'
         def spec(cfg,stage): return digest(identity(cfg,stage,inputs={'q':1},implementation={'a':1},runtime={'a':1},dependencies={'split':'a'*64,'superpoint_map':'b'*64}))
         self.assertEqual(spec(c,'frames_sp'),spec(d,'frames_sp')); self.assertNotEqual(spec(c,'einexus'),spec(d,'einexus'))
+    def test_min_confidence(self):
+        m,s=np.array([4,-1,7]),np.array([.05,0.,.1])
+        np.testing.assert_equal(drop_uncertain(m,s,0.)[0],m); np.testing.assert_equal(drop_uncertain(m,s,.1)[0],[-1,-1,7])
+        # Filtering before or after merging must leave the same pairs, or the offline test would be wrong.
+        r=[(0,5,.05,'a'),(0,5,.3,'b'),(1,6,.02,'a')]; k,_,c,_,_=fuse(r)
+        np.testing.assert_equal(k[c>=.1],fuse([x for x in r if x[2]>=.1])[0])
+        a=load_config(Path(__file__).resolve().parents[1]); b=copy.deepcopy(a); b['experiment']['einexus']['windows']['A']['min_confidence']=.1
+        def spec(cfg,stage): return digest(identity(cfg,stage,inputs={'q':1},implementation={'a':1},runtime={'a':1},dependencies={'split':'a'*64,'superpoint_map':'b'*64}))
+        self.assertEqual(spec(a,'frames_sp'),spec(b,'frames_sp')); self.assertNotEqual(spec(a,'einexus'),spec(b,'einexus'))

@@ -109,6 +109,7 @@ python experiments/E01_baseline_generalization/run.py --scene $SCENE --split SPL
 | E05 | WP3: how many events per window? |
 | E06 | WP3: window centered on the query time, or ending at it? |
 | E07 | WP2: how many warm-up windows does E2VID need? |
+| E08 | WP3: does it help to drop matches with a confidence below 0.1? |
 
 The tables are saved in the `results/` folder of the experiment.
 

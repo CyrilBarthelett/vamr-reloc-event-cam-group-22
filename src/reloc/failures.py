@@ -118,10 +118,12 @@ def analyze_failures(root,scene_name,experiment='E01_baseline_generalization',ma
         return out
     finally: scene.events.close()
 
+CHUNKS=12   # queries are split in parts, so all processes stay busy
+
 def _poses(job):
-    method,run,calibration,limits,seeds=job; from .data import Calibration
+    method,run,calibration,limits,seeds,part=job; from .data import Calibration
     from scipy.spatial.transform import Rotation
-    cal=Calibration.from_json(calibration); r=pd.read_csv(run/'results.csv'); cam=cal.camera('event'); rows=[]
+    cal=Calibration.from_json(calibration); r=pd.read_csv(run/'results.csv').iloc[part::CHUNKS]; cam=cal.camera('event'); rows=[]
     for q in r.itertuples():
         z=np.load(run/'corr'/(Path(q.query_name).stem+'.npz')); keys=np.c_[z['query_indices'],z['points3D_ids']]
         for limit in limits:
@@ -144,7 +146,7 @@ def confidence_test(root,scene_name,experiment='E01_baseline_generalization',lim
         rot=next(f for f in (root/'artifacts'/scene_name/'disk_map').glob('*/rotation_correction.json') if sha256_file(f)==want['inputs']['rotation_correction']); F=cal.T_frame_from_event[:3,:3]; C=F.T@ev.load_rotation_correction(rot)@F
         for q in pd.read_csv(p/'results.csv').itertuples():
             gt[m,q.query_name]=Rotation.from_quat([q.gt_qx,q.gt_qy,q.gt_qz,q.gt_qw]).as_matrix()@C; stored[m,q.query_name]=q.err_t_m
-        jobs.extend((m,p,cpath,(limit,),tuple(seeds)) for limit in limits)
+        jobs.extend((m,p,cpath,(limit,),tuple(seeds),part) for limit in limits for part in range(CHUNKS))
     with ProcessPoolExecutor(workers) as pool: d=pd.DataFrame([r for rows in pool.map(_poses,jobs) for r in rows])
     d['err_r_deg_corr']=[ev.rotation_angle_deg(gt[r.method,r.query_name],r.est_R) if isinstance(r.est_R,np.ndarray) else np.nan for r in d.itertuples()]
     if 0. in limits and 0 in seeds:

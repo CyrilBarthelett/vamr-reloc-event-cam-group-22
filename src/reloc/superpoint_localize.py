@@ -95,6 +95,11 @@ def event_match(model,a,b):
     return out['matches0'].detach().cpu().numpy().reshape(-1).astype(int),out['matching_scores0'].detach().cpu().numpy().reshape(-1)
 
 
+def drop_uncertain(matches,scores,min_confidence):
+    """Remove matches below the limit (-1 = no match). LightGlue does the same with 0.1."""
+    return np.where(scores>=min_confidence,matches,-1),scores
+
+
 def fuse(records):
     """records: (query index, point ID, confidence, reference name)."""
     groups={}

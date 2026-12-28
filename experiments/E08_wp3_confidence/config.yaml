@@ -1,0 +1,53 @@
+# E08: WP3: does dropping uncertain matches help?
+#
+# This file lists the values to test. run.py explains the experiment itself.
+#
+# base: experiment file in config/experiments/ that every variant starts from.
+# scenes: scenes to run on (--scene replaces this list).
+# variants: one run each. "label" is its name in the results, "set" lists the only
+# settings that differ from the base. To test another value, copy a variant and change
+# its label and value; labels must be unique.
+#
+# Settings used here:
+# einexus.windows.<name>.min_confidence: matches below this confidence are dropped
+# (0 to below 1). Without this setting, WP3 keeps every match.
+base: baseline
+scenes:
+- 01_peanuts_light
+variants:
+- label: WP3-A
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: time
+      duration_ms: 33
+      anchor: center
+      min_confidence: 0.1
+- label: WP3-B
+  set:
+    localization.query_mode: events
+    einexus.window: B
+    einexus.windows.B:
+      mode: count
+      n_events: 470000
+      anchor: center
+      min_confidence: 0.1
+- label: WP3-C
+  set:
+    localization.query_mode: events
+    einexus.window: C
+    einexus.windows.C:
+      mode: time
+      duration_ms: 33
+      anchor: end
+      min_confidence: 0.1
+- label: WP3-10ms
+  set:
+    localization.query_mode: events
+    einexus.window: A
+    einexus.windows.A:
+      mode: time
+      duration_ms: 10
+      anchor: center
+      min_confidence: 0.1

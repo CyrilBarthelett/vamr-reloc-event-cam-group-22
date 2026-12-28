@@ -16,7 +16,8 @@ EXAMPLE (from the project folder)
 OPTIONS
   --scene             scene to look at
   --experiment        folder in experiments/ (default: E01_baseline_generalization)
-  --confidence-test   also compute the WP3 poses again (a few minutes, only CPU)
+  --confidence-test   also compute the WP3 poses again (minutes to an hour, only CPU)
+  --limits            confidence limits to test (default: 0 0.1 0.2; 0 = keep all matches)
 
 This file only reads the options. The work is done in src/reloc/failures.py.
 """
@@ -26,6 +27,6 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(root/'src'))
 from reloc.failures import analyze_failures,confidence_test
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--scene',required=True); p.add_argument('--experiment',default='E01_baseline_generalization'); p.add_argument('--confidence-test',action='store_true'); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--scene',required=True); p.add_argument('--experiment',default='E01_baseline_generalization'); p.add_argument('--confidence-test',action='store_true'); p.add_argument('--limits',type=float,nargs='+',default=[0.,.1,.2]); a=p.parse_args()
     print(analyze_failures(root,a.scene,a.experiment))
-    if a.confidence_test: print(confidence_test(root,a.scene,a.experiment).to_string(index=False))
+    if a.confidence_test: print(confidence_test(root,a.scene,a.experiment,tuple(a.limits)).to_string(index=False))

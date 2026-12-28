@@ -70,6 +70,8 @@ def load_config(root, experiment='baseline', scene=None):
         w=e['einexus']['windows'][e['einexus']['window']]
         for w in e['einexus']['windows'].values():
             if w['anchor'] not in ('center','end') or w['mode'] not in ('time','count') or not positive(w['duration_ms'] if w['mode']=='time' else w['n_events']): raise ConfigError('Invalid EI-Nexus window')
+            c=w.get('min_confidence',0)
+            if (c!=0 and not positive(c)) or c>=1: raise ConfigError('min_confidence must be from 0 to below 1')
         if not e['evaluation']['recall_thresholds'] or not all(len(t)==2 and all(positive(v) for v in t) for t in e['evaluation']['recall_thresholds']): raise ConfigError('Invalid recall thresholds')
         dataset_root=(root/p['dataset_root']).resolve(); dataset=inside(dataset_root,s['dataset_dir']); cal=inside(root,s['calibration'])
         files={k:str(inside(dataset,v)) for k,v in s['files'].items()}

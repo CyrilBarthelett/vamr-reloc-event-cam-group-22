@@ -98,7 +98,9 @@ def run_localization(cfg,split_path,map_path,disk_path,e2vid_path=None,*,mode=No
     if matcher is not None:
         inputs['lightglue_weights']={p.name:sha256_file(p) for p in target.parent.glob('*superpoint*lightglue*') if p.is_file()}
         if inputs['lightglue_weights']!=ms['inputs']['lightglue_weights']: raise ValueError('LightGlue weights mismatch')
-    match=(lambda a,b:sp.standard_match(matcher,a,b)) if matcher is not None else (lambda a,b:sl.event_match(model,a,b))
+    # EI-Nexus keeps every match by default. A window may set min_confidence to drop uncertain ones.
+    min_conf=cfg['experiment']['einexus']['windows'][EVENT_WINDOW].get('min_confidence',0.)
+    match=(lambda a,b:sp.standard_match(matcher,a,b)) if matcher is not None else (lambda a,b:sl.drop_uncertain(*sl.event_match(model,a,b),min_conf))
     method={'frames':'frames_sp','e2vid':'e2vid_sp','events':'einexus'}[QUERY_MODE]
     runtime=dict(python=platform.python_version(),torch=str(torch.__version__),numpy=np.__version__,pycolmap=pycolmap.__version__,opencv=cv2.__version__,cuda=torch.version.cuda,device=device,gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,repos={n:git_revision(p) for n,p in repos.items()})
     impl={n:sha256_file(Path(__file__).with_name(n)) for n in ('localization_stage.py','superpoint_localize.py','superpoint_map.py','einexus.py','data.py','events.py','evaluate.py','dependencies.py')}
