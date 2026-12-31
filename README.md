@@ -33,11 +33,16 @@ On Windows, use Ubuntu for all pipeline steps. A project in `C:\dev` is found th
 
 ## 2. Download the weights and scenes
 
-They are in a private Hugging Face repo. Ask the team for access and log in once:
+They are in a private Hugging Face repo. You need an invitation from us; then log in once:
 
 ```bash
 python -c "from huggingface_hub import login; login()"
+
+# The weights and one scene (1.8 GB), enough for run_pipeline.py --smoke and --full
 python scripts/download_data.py --scenes 01_peanuts_light
+
+# All five scenes (14 GB), needed for run_pipeline.py --report --full
+python scripts/download_data.py --scenes 00_peanuts_dark 01_peanuts_light 02_rocket_earth_light 03_rocket_earth_dark 08_peanuts_running
 ```
 
 The scenes are saved in `../datasets_eds`, next to the project folder. They come from the public
