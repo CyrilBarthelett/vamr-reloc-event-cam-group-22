@@ -1,0 +1,6 @@
+scene,duration_s,queries,brightness,speed_median_m_s,speed_max_m_s,turning_median_deg_s,turning_max_deg_s,map_images_selected,map_images_registered,map_points,reprojection_error_px,map_error_median_cm,map_error_max_cm
+00_peanuts_dark,13.7,22,19.4,0.64,1.16,41.0,153.3,26,26,3364,1.56,1.3,17.3
+01_peanuts_light,24.8,43,52.9,0.88,1.58,39.8,254.0,47,45,7086,1.34,4.9,131.2
+02_rocket_earth_light,31.7,56,63.2,0.44,1.12,48.0,754.8,60,57,7302,1.41,1.7,12.3
+03_rocket_earth_dark,44.5,80,29.5,0.37,1.5,37.5,214.6,84,81,10210,1.62,1.5,5.5
+08_peanuts_running,67.1,123,67.4,0.95,2.8,52.1,490.1,126,126,15209,1.63,2.0,7.6

@@ -4,6 +4,8 @@ FUNCTIONS
   collect     reads every experiments/E*/results/<scene>/runs_full.csv and loads the runs
               (load_run checks that they are complete and unchanged)
   table       one row per run: recall, median errors and computing time
+  scene_table   one row per scene: motion, light and quality of the map
+  fast_turns  queries localized in slow and in very fast turns
   summarize   writes the tables and the figures
 
 READING THE NUMBERS
@@ -16,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from .analysis import load_run
-from .failures import by_token
+from .failures import by_token,upstream
 
 THRESHOLDS=((.10,3.),(.25,5.),(.50,10.))
 NAMES=[f'{100*t:.0f} cm / {a:.0f}°' for t,a in THRESHOLDS]
@@ -83,6 +85,38 @@ def filter_effect(items):
         rows.append(dict(scene=s,limit_chosen_here=s in TUNED,variant=v,queries=len(a),without_filter=int(a.sum()),with_filter=int(b.sum()),fixed=int((b&~a).sum()),broken=int((a&~b).sum())))
     return pd.DataFrame(rows)
 
+def conditions(root,scene):
+    """Table of scripts/analyze_failures.py, or None if it was not made yet."""
+    f=Path(root)/'experiments/E01_baseline_generalization/results'/scene/'failures/conditions.csv'
+    return pd.read_csv(f).set_index('query_name') if f.is_file() else None
+
+def scene_table(root,items):
+    """One row per scene. Speed, turning and brightness are measured at the queries."""
+    rows=[]
+    for e,s,v,r in items:
+        if (e,v)!=('E01','WP1'): continue
+        c=conditions(root,s)
+        if c is None: continue
+        split,smap=upstream(root,r['path']); disk=by_token(Path(root)/'artifacts'/s/'disk_map',json.loads((smap/'manifest.json').read_text())['identity']['dependencies']['disk_map'])
+        t=pd.read_csv(split/'frames.csv').t_frame_s; align=json.loads((disk/'alignment.json').read_text()); m=json.loads((smap/'map_summary.json').read_text())
+        rows.append(dict(scene=s,duration_s=round(t.iloc[-1]-t.iloc[0],1),queries=len(c),brightness=round(c.brightness.median(),1),speed_median_m_s=round(c.speed_m_s.median(),2),speed_max_m_s=round(c.speed_m_s.max(),2),
+            turning_median_deg_s=round(c.turning_deg_s.median(),1),turning_max_deg_s=round(c.turning_deg_s.max(),1),map_images_selected=align['n_map_selected'],map_images_registered=align['n_map_registered'],map_points=m['n_points'],
+            reprojection_error_px=round(m['mean_point_error_px'],2),map_error_median_cm=round(100*align['ate_m']['median'],1),map_error_max_cm=round(100*align['ate_m']['max'],1)))
+    return pd.DataFrame(rows)
+
+def fast_turns(root,items,limit=200.):
+    """Queries within 25 cm / 5 deg over all scenes, up to and above a turning speed (deg/s).
+    Only variants that ran on every scene of E01."""
+    speed={s:c.turning_deg_s for s in {s for e,s,_,_ in items if e=='E01'} if (c:=conditions(root,s)) is not None}; parts={}
+    for e,s,v,r in items:
+        if s in speed and e in ('E01','E08','E09','E10'):
+            d=r['data'].set_index('query_name'); parts.setdefault((e,v),{})[s]=pd.DataFrame(dict(ok=passed(d,*THRESHOLDS[1]),fast=speed[s].reindex(d.index)>limit))
+    rows=[]
+    for (e,v),p in parts.items():
+        if set(p)!=set(speed): continue
+        d=pd.concat(p.values()); a,b=d[~d.fast],d[d.fast]; rows.append(dict(experiment=e,variant=v,queries=len(d),localized=int(d.ok.sum()),queries_slow=len(a),localized_slow=int(a.ok.sum()),queries_fast=len(b),localized_fast=int(b.ok.sum())))
+    return pd.DataFrame(rows)
+
 def markdown(t):
     lines=['# All results','','Number of queries localized within each limit (rotation corrected), and median errors.']
     for (e,s),g in t.groupby(['experiment','scene'],sort=False):
@@ -98,6 +132,7 @@ def summarize(root):
     root=Path(root).resolve(); out=root/'experiments/summary'; items=collect(root); t=table(root,items); out.mkdir(exist_ok=True)
     t.to_csv(out/'all_results.csv',index=False); (out/'all_results.md').write_text(markdown(t),encoding='utf-8')
     effect=filter_effect(items); effect.to_csv(out/'filter_effect.csv',index=False)
+    scene_table(root,items).to_csv(out/'scenes.csv',index=False); fast_turns(root,items).to_csv(out/'fast_turns.csv',index=False)
     plt.rcParams.update({'font.size':9,'axes.spines.top':False,'axes.spines.right':False,'axes.grid':True,'grid.color':'#e4e4e0','grid.linewidth':.6,'axes.axisbelow':True})
     def save(fig,name):
         for ext in ('png','pdf'): fig.savefig(out/f'{name}.{ext}',bbox_inches='tight',dpi=170)

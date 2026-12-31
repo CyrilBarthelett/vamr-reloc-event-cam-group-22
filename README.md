@@ -46,6 +46,24 @@ scenes and their sizes.
 
 ## 3. Run the pipeline
 
+### With one command
+
+```bash
+python scripts/run_pipeline.py                  # print the plan, run nothing
+python scripts/run_pipeline.py --smoke          # quick test: 5 queries per method
+python scripts/run_pipeline.py --full           # WP1, WP2 and WP3 on 01_peanuts_light
+python scripts/run_pipeline.py --report --full  # every experiment of the report
+```
+
+It builds the maps, runs the experiments and makes the tables. If it stops, run the same command
+again: finished steps are not computed again. Use `--scenes` to choose other scenes. With
+`--keep-maps`, it uses the maps of the finished E01 runs in `artifacts/` instead of building them.
+
+`--report --full` needs all five scenes (14 GB). On our laptop (RTX 3050, 6 GB) localizing the
+queries takes about 15 hours; building the maps and choosing the confidence limit come on top.
+
+### Step by step
+
 Every step prints the folder of its result. Copy that path into the next steps, in place of
 `SPLIT`, `DISK`, `MAP` and `E2VID`.
 
@@ -76,6 +94,7 @@ python scripts/analyze_results.py --comparison baseline
 python scripts/analyze_failures.py --scene $SCENE
 
 # Extra: tables and figures of all experiments, saved in experiments/summary/
+# (needs the runs of all experiments on this computer: run_pipeline.py --report --full)
 # (for the robustness figure, first run analyze_failures.py on every scene of E01)
 # To see what the filter of E08 changes, add --experiment E08_wp3_confidence to analyze_failures.py
 python scripts/summarize_results.py
@@ -116,7 +135,44 @@ python experiments/E01_baseline_generalization/run.py --scene $SCENE --split SPL
 
 The tables are saved in the `results/` folder of the experiment.
 
-## 5. Run the unit tests
+## 5. Reproduce the results of the report
+
+The report is [report/report.pdf](report/report.pdf). `python scripts/run_pipeline.py --report --full`
+makes everything in this table except the files in `report/figures/`. The files are already in this repo, so you can also check the numbers without running anything. The last column
+is the command for one result. Replace `RUN` by
+`--scene SCENE --split SPLIT --disk DISK --map MAP --full` (see step 3), and repeat it for every
+scene named. "Summary" is `python scripts/summarize_results.py`, which has to run last.
+
+| Report | Result | File | Command |
+|---|---|---|---|
+| Table 1 | scenes and maps | `experiments/summary/scenes.csv` | E01 on all scenes, `analyze_failures.py`, summary |
+| Table 2 | WP1, WP2 and WP3 | `experiments/summary/all_results.csv` | `python experiments/E01_baseline_generalization/run.py RUN` on all scenes, summary |
+| Table 2, 10 ms on `01_peanuts_light` | the run with 10 ms in E04 | same file | `python experiments/E04_wp3_duration/run.py RUN` |
+| Table 2, last row, and Table 4 | WP3 with the confidence limit | `experiments/summary/filter_effect.csv` and `all_results.csv` | `python experiments/E08_wp3_confidence/run.py RUN` on all scenes, summary |
+| Table 3 | WP2 with the windows of WP3 | `experiments/summary/all_results.csv` | `python experiments/E09_wp2_windows/run.py RUN` on all scenes, summary |
+| Table 3 | no warm-up, event picture | same file | `python experiments/E10_representation/run.py RUN` on all scenes, summary |
+| Table 3, last column | turns above 200 °/s | `experiments/summary/fast_turns.csv` | `analyze_failures.py`, summary |
+| Fig. 2 | maps from above | `report/figures/maps.pdf` | `python report/figures/make_figures.py . maps` |
+| Fig. 3 | window length | `experiments/summary/settings.png` | `run.py RUN` of E02, E03, E04 and E05 on `01_peanuts_light`, summary |
+| Sec. 4.3 | E2VID warm-up | same file | `python experiments/E07_e2vid_warmup/run.py RUN` on `01_peanuts_light`, summary |
+| Fig. 4 | camera frame, E2VID image, event picture | `report/figures/representation.pdf` | `python report/figures/make_figures.py . representation` |
+| Fig. 5 | motion, viewpoint and light | `experiments/summary/robustness.png` | `python scripts/analyze_failures.py --scene SCENE` on all scenes, summary |
+| Fig. 6 | failure cases | `report/figures/failures.pdf` | `python report/figures/make_figures.py . failures` |
+| Sec. 4.6 | failed queries, with images | `experiments/E01_baseline_generalization/results/<scene>/failures/` | `python scripts/analyze_failures.py --scene SCENE` |
+| Sec. 4.7 | choice of the limit 0.1 | `experiments/summary/confidence_limit.csv` | `python scripts/choose_confidence_limit.py` |
+| Sec. 4.2 | computing time | `experiments/summary/computing_time.png` | E01 on all scenes, summary |
+
+`python report/figures/make_figures.py` makes Figs. 2 to 6 as they look in the report (about 5 minutes).
+It needs the dataset, and the finished runs and maps in `artifacts/`.
+
+**The numbers will not be exactly the same if you build the maps again.** COLMAP gives a slightly
+different map every time, even with the same images. For `00_peanuts_dark`, the median error of the
+map images was 1.3 cm in the report and 2.0 cm when we built it again. This changes the errors of
+all methods. With the maps of the report in `artifacts/`, use `--keep-maps`. When we repeated E01 on
+this scene that way, WP1 and WP2 found the same number of queries, with the same median errors. WP3
+changed by up to 2 of 22 queries (25 cm / 5°), because its matches differ slightly in every run.
+
+## 6. Run the unit tests
 
 They need no dataset and no graphics card:
 
@@ -131,6 +187,7 @@ PYTHONPATH=src python -m unittest discover -s tests
 | `scripts/` | the pipeline steps |
 | `src/reloc/` | the code shared by the steps and experiments |
 | `experiments/` | one folder per experiment: `run.py`, `config.yaml`, `results/` |
+| `report/` | the report (PDF), its figures and the script that makes them |
 | `config/` | settings of the project, scenes, methods and comparisons |
 | `calibration/` | camera calibration |
 | `tests/` | unit tests |

@@ -7,6 +7,7 @@ FUNCTIONS
                      table and the two figures
   confidence_test    computes the WP3 poses again from the saved matches, without the matches
                      below a confidence limit (needs no GPU)
+  limit_totals       adds up the tables of confidence_test over several scenes
 
 A query FAILS when its error is above 25 cm or 5 degrees (rotation corrected).
 Conditions use the ground truth. They only explain results and never enter a pose.
@@ -169,3 +170,12 @@ def confidence_test(root,scene_name,experiment='E01_baseline_generalization',lim
     for t,a in ((.1,3),(.25,5),(.5,10)): d[f'{100*t:.0f}cm_{a}deg']=(d.err_t_m<=t)&(d.err_r_deg_corr<=a)
     cols=[c for c in d if c.endswith('deg') and 'cm_' in c]; g=d.groupby(['method','limit','seed'])[cols].sum().reset_index()
     out=root/'experiments'/experiment/'results'/scene_name/'failures'; out.mkdir(parents=True,exist_ok=True); g.to_csv(out/'confidence_limit.csv',index=False); return g
+
+def limit_totals(tables):
+    """Queries localized with each limit: summed over the scenes, averaged over the seeds.
+    `tables` is {scene: table of confidence_test}. Method "all" is the sum of the WP3 variants."""
+    d=pd.concat([t.assign(scene=s) for s,t in tables.items()]); cols=[c for c in d if c.endswith('deg') and 'cm_' in c]
+    tested=d.groupby('scene').apply(lambda g: frozenset(zip(g.limit,g.seed)),include_groups=False)
+    if tested.nunique()!=1: raise ValueError('The scenes were tested with different limits or seeds')
+    def mean(g,keys): return g.groupby(keys+['limit','seed'])[cols].sum().groupby(level=keys+['limit']).mean().round(2).reset_index()
+    return pd.concat([mean(d.assign(method='all'),['method']),mean(d,['method'])],ignore_index=True)
