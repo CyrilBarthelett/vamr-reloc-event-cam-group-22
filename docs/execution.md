@@ -1,3 +1,0 @@
-# Execution
-
-Run notebooks individually: 00 setup, 01 split, 02 DISK map, 03 SuperPoint map, 04 E2VID, 05 localization (frames, e2vid, events A/B/C), 06 analysis. Stages 02 and 04 are independent after 01. Use fresh GPU runtimes for mapping, reconstruction and localization; CPU suffices for setup and analysis. Set explicit upstream artifact paths from previous stages. Run smoke before enabling full localization. For CLI alternatives inspect scripts/ and their --help; install the same dependencies as the corresponding notebook first. Never delete a verified artifact to force reuse; change relevant settings for a new experiment. Interrupted or corrupt outputs need explicit inspection/quarantine.

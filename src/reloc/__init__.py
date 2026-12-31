@@ -17,7 +17,6 @@ HOW THE FILES FIT TOGETHER (in the order they run)
   localization_stage.py, superpoint_localize.py, einexus.py    estimate the query poses
   evaluate.py, analysis.py, analysis_stage.py errors, recall, comparisons, plots
   wp4_config.py, wp4_runner.py, experiment_cli.py    run the experiments
-  dataset_inspection.py                       look at a new scene before using it
 
 Files ending in _stage.py, and prepare.py and mapping.py, run one complete pipeline step
 and save its output. The others hold the functions those steps use.

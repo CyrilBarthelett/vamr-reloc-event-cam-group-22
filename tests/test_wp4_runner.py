@@ -22,9 +22,9 @@ from reloc.wp4_config import expand
 ROOT=Path(__file__).resolve().parents[1]
 class TestWP4(unittest.TestCase):
     def test_dry(self):
-        rows=plan(ROOT,'wp3_duration_sweep'); self.assertEqual(len(rows),5); self.assertEqual(execute(ROOT,rows,{}),rows)
+        rows=plan(ROOT,ROOT/'experiments/E04_wp3_duration/config.yaml'); self.assertEqual(len(rows),5); self.assertEqual(execute(ROOT,rows,{}),rows)
     def test_isolation(self):
-        rows=expand(ROOT,'wp2_count_sweep', ['00_peanuts_dark'],80); self.assertEqual(rows[0][1]['split']['map_step'],80); self.assertEqual(rows[0][1]['scene'],'00_peanuts_dark'); self.assertEqual(rows[0][1]['e2vid']['n_events'],15000)
+        rows=expand(ROOT,ROOT/'experiments/E02_wp2_event_count/config.yaml',['00_peanuts_dark'],80); self.assertEqual(rows[0][1]['split']['map_step'],80); self.assertEqual(rows[0][1]['scene'],'00_peanuts_dark'); self.assertEqual(rows[0][1]['e2vid']['n_events'],15000)
     def test_smoke_queries(self):
         with tempfile.TemporaryDirectory() as folder:
             table=Path(folder)/'queries.csv'

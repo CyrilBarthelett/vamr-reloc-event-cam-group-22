@@ -16,8 +16,7 @@ EXAMPLE of a variant
     set:
       e2vid.n_events: 15000      # section e2vid, setting n_events
 
-The experiment file is experiments/EXX_*/config.yaml, or a file in config/wp4/ for
-notebook 09. The baseline settings are never changed.
+The experiment file is experiments/EXX_*/config.yaml. The baseline settings are never changed.
 """
 from pathlib import Path
 from copy import deepcopy
@@ -26,8 +25,8 @@ from .config import read_yaml, safe_name, load_config
 from .artifacts import digest
 
 def expand(root, preset, scenes=None, map_step=None):
-    # preset: a name in config/wp4, or the Path of an experiments/EXX_*/config.yaml.
-    root=Path(root); p=read_yaml(preset if isinstance(preset,Path) else root/'config/wp4'/f'{safe_name(preset)}.yaml')
+    # preset: the path of an experiments/EXX_*/config.yaml.
+    root=Path(root); p=read_yaml(Path(preset))
     base=read_yaml(root/'config/experiments'/f'{safe_name(p.get('base','baseline'))}.yaml')
     rows=[]
     for scene in scenes or p['scenes']:

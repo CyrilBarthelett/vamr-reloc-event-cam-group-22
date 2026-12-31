@@ -1,7 +1,7 @@
 # Describes one scene of the EDS dataset: where its files are and how to read them.
 #
-# Every scene needs such a file, named like the scene. For a new scene, copy this one or use
-# notebooks/08_WP4_dataset_inspection.ipynb, and check every value.
+# Every scene needs such a file, named like the scene. For a new scene, copy this one
+# and check every value.
 #
 # scene: name used in results and folder names; must equal the file name.
 # dataset_dir: folder of the scene inside dataset_root (config/project.yaml).

@@ -196,7 +196,6 @@ PYTHONPATH=src python -m unittest discover -s tests
 | `config/` | settings of the project, scenes, methods and comparisons |
 | `calibration/` | camera calibration |
 | `tests/` | unit tests |
-| `notebooks/` | the earlier Colab notebooks; not needed to run the pipeline |
-| `docs/` | background: [architecture](docs/architecture.md), [configuration](docs/configuration.md), [execution](docs/execution.md), [reproducibility](docs/reproducibility.md), [WP4](docs/wp4_experiments.md). Some parts still describe the Colab notebooks. |
+| `docs/` | background: [architecture](docs/architecture.md), [configuration](docs/configuration.md), [reproducibility](docs/reproducibility.md) |
 
 Not in Git: `checkpoints/` (weights), `artifacts/` and `smoke_artifacts/` (large results).
