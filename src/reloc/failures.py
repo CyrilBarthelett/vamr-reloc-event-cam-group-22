@@ -8,6 +8,9 @@ FUNCTIONS
   confidence_test    computes the WP3 poses again from the saved matches, without the matches
                      below a confidence limit (needs no GPU)
   limit_totals       adds up the tables of confidence_test over several scenes
+  map_error_effect   median position error before and after subtracting the error of the map
+                     images next to each query
+  match_statistics   how many matches each query has, and how many agree with its pose
 
 A query FAILS when its error is above 25 cm or 5 degrees (rotation corrected).
 Conditions use the ground truth. They only explain results and never enter a pose.
@@ -179,3 +182,49 @@ def limit_totals(tables):
     if tested.nunique()!=1: raise ValueError('The scenes were tested with different limits or seeds')
     def mean(g,keys): return g.groupby(keys+['limit','seed'])[cols].sum().groupby(level=keys+['limit']).mean().round(2).reset_index()
     return pd.concat([mean(d.assign(method='all'),['method']),mean(d,['method'])],ignore_index=True)
+
+def subtract_map_error(errors,offsets,half):
+    """(error, error minus the mean offset of the neighbors) for every query, as lengths.
+    `errors` is {frame: error vector of the query}, `offsets` {frame: error vector of the map
+    image}. The neighbors are the map images `half` frames before and after the query. A query
+    without any neighbor in the map is left out; with one neighbor, only that one counts."""
+    rows=[]
+    for f,e in errors.items():
+        near=[offsets[k] for k in (f-half,f+half) if k in offsets]
+        if near: rows.append((np.linalg.norm(e),np.linalg.norm(e-np.mean(near,0))))
+    return np.array(rows).reshape(-1,2)
+
+def map_error_effect(root,scene_name,experiment='E01_baseline_generalization'):
+    """One row per method. Uses the ground truth, so it only explains the errors."""
+    import pycolmap
+    from .data import load_scene
+    root=Path(root).resolve(); runs=read_runs(root,scene_name,experiment); rows=[]; number=lambda name: int(Path(name).stem.split('_')[1])
+    cfg=json.loads((runs['WP1']/'resolved_config.json').read_text()); half=cfg['experiment']['split']['map_step']//2
+    scene=load_scene(cfg,with_events=False,check_files=False); times=scene.frames.set_index('filename').t_ref_s; _,spmap=upstream(root,runs['WP1'])
+    offsets={number(i.name):i.projection_center()-ev.gt_pose(scene.gt,scene.calib,times[i.name])[0] for i in pycolmap.Reconstruction(str(spmap/'sfm')).images.values()}
+    for m,p in runs.items():
+        if upstream(root,p)[1]!=spmap: raise ValueError(f'{m} uses a different map')
+        r=pd.read_csv(p/'results.csv'); n=len(r); r=r[r.success.astype(bool)]
+        e=r[['est_tx','est_ty','est_tz']].to_numpy(float)-r[['gt_tx','gt_ty','gt_tz']].to_numpy(float)
+        d=100*subtract_map_error(dict(zip(map(number,r.query_name),e)),offsets,half); a,b=np.median(d,axis=0) if len(d) else (np.nan,np.nan)
+        rows.append(dict(scene=scene_name,method=m,queries=n,queries_used=len(d),median_error_cm=round(a,2),median_without_map_error_cm=round(b,2)))
+    return pd.DataFrame(rows)
+
+def match_shares(inlier,confidence,limit):
+    """Of one query: number of matches, share that agrees with the pose, share below the
+    confidence limit, and share of those that agrees with the pose (shares from 0 to 1)."""
+    inlier=np.asarray(inlier,bool); low=np.asarray(confidence)<limit; mean=lambda x: x.mean() if len(x) else np.nan
+    return len(inlier),mean(inlier),mean(low),mean(inlier[low])
+
+def match_statistics(root,scene_name,experiment='E01_baseline_generalization',limit=.1):
+    """One row per method: medians over the queries. A match counts as correct if it is an
+    inlier of the ESTIMATED pose. When that pose is wrong, its inliers are wrong as well."""
+    rows=[]
+    for m,p in read_runs(root,scene_name,experiment).items():
+        d=[]
+        for f in sorted((p/'corr').glob('*.npz')):
+            with np.load(f) as z: d.append(match_shares(z['inlier_mask'],z['confidence'],limit))
+        if not d: raise FileNotFoundError(f'No saved matches in {p}')
+        n,i,low,il=pd.DataFrame(d).median()     # leaves out queries without a value
+        rows.append(dict(scene=scene_name,method=m,queries=len(d),matches=int(round(n)),inliers_percent=round(100*i,1),below_limit_percent=round(100*low,1),inliers_below_limit_percent=round(100*il,1) if np.isfinite(il) else np.nan))
+    return pd.DataFrame(rows)

@@ -107,7 +107,7 @@ def main():
             if 'E01' in es: call('scripts/analyze_failures.py','--scene',scene)
             if {'E01','E08'}<=set(es): call('scripts/analyze_failures.py','--scene',scene,'--experiment',names['E08'])
     if a.report and a.full:
-        call('scripts/choose_confidence_limit.py'); call('scripts/summarize_results.py')
+        call('scripts/choose_confidence_limit.py'); call('scripts/analyze_map_error.py'); call('scripts/analyze_matches.py'); call('scripts/summarize_results.py')
     print('\nDone. Tables and figures are in experiments/<experiment>/results/<scene>/'+(' and experiments/summary/' if a.report and a.full else ''))
 
 if __name__=='__main__': main()
