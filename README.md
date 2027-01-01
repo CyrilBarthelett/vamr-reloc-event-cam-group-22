@@ -19,11 +19,13 @@ The full pipeline needs Linux or Ubuntu in WSL2, Python 3.12 and an NVIDIA graph
 these commands from the project folder:
 
 ```bash
-python3 -m venv ~/venvs/eds
+python3.12 -m venv ~/venvs/eds
 source ~/venvs/eds/bin/activate
 pip install -r requirements-gpu.txt
 pip install --no-deps "lightglue @ git+https://github.com/cvg/LightGlue@5a650c444718caffc2669dc0094cde908f42dd73"
 ```
+
+If `python3.12` is not found, install Python 3.12 first. Other versions are not tested.
 
 `requirements-gpu.txt` explains why there are two install commands. For scene preparation,
 analysis and the unit tests, `pip install -r requirements.txt` is enough.
@@ -164,6 +166,8 @@ scene named. "Summary" is `python scripts/summarize_results.py`, which has to ru
 | Fig. 5 | motion, viewpoint and light | `experiments/summary/robustness.png` | `python scripts/analyze_failures.py --scene SCENE` on all scenes, summary |
 | Fig. 6 | failure cases | `report/figures/failures.pdf` | `python report/figures/make_figures.py . failures` |
 | Sec. 4.6 | failed queries, with images | `experiments/E01_baseline_generalization/results/<scene>/failures/` | `python scripts/analyze_failures.py --scene SCENE` |
+| Sec. 4.6 | error without the map error | `experiments/summary/map_error_effect.csv` | `python scripts/analyze_map_error.py` |
+| Secs. 4.6 and 4.7 | number of matches, share of correct ones | `experiments/summary/match_statistics.csv` | `python scripts/analyze_matches.py` |
 | Sec. 4.7 | choice of the limit 0.1 | `experiments/summary/confidence_limit.csv` | `python scripts/choose_confidence_limit.py` |
 | Sec. 4.2 | computing time | `experiments/summary/computing_time.png` | E01 on all scenes, summary |
 
